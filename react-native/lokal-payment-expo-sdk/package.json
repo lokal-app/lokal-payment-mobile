@@ -1,6 +1,6 @@
 {
   "name": "@lokal-dev/react-native-payment",
-  "version": "0.1.0-alpha.5",
+  "version": "1.0.0-rc.1",
   "license": "Apache-2.0",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
@@ -12,7 +12,7 @@
     "directory": "react-native/lokal-payment-expo-sdk"
   },
   "lokalPaymentSdk": {
-    "nativeVersion": "0.1.0-alpha.5"
+    "nativeVersion": "1.0.0-rc.1"
   },
   "main": "index.js",
   "types": "index.d.ts",
