@@ -62,3 +62,70 @@ test('toJsonArray leaves the apps it is given as they were', () => {
   json.supports.push('mandate');
   assert.equal(JSON.stringify(apps), before);
 });
+
+// The backend's JSON, as the Kotlin SDK writes it: BackendJsonFixtureTest in kmp/sdk/shared holds Kotlin's
+// GatewayStatusReport.toJson() and List<UpiApp>.toJsonArray() to this file, and these tests hold index.js to it.
+const FIXTURE = 'test-fixtures/backend-json.json';
+const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, FIXTURE), 'utf8'));
+
+// The fixture's samples as gatewayStatus() and installedUpiApps() give them to JS: the bridge's keys, and an empty
+// extras object where Kotlin has an empty map.
+const sampleReport = {
+  paymentSdkVersion: '9.9.9',
+  available: [
+    { gateway: 'upi_intent', metadata: { moduleVersion: '9.9.9', vendorSdkVersion: 'none', extras: {} } },
+    {
+      gateway: 'juspay',
+      metadata: { moduleVersion: '9.9.9', vendorSdkVersion: '1.2.3', extras: { environment: 'sandbox', clientName: 'demo_client' } },
+    },
+  ],
+  unavailable: [
+    {
+      gateway: 'native_iap',
+      reasonCode: 'unsupported_platform',
+      reasonMessage: "In-app purchase isn't supported on Android.",
+      metadata: { moduleVersion: '9.9.9', vendorSdkVersion: 'unsupported', extras: {} },
+    },
+  ],
+};
+const sampleApps = [
+  { displayName: 'Demo Pay', packageName: 'com.example.demopay', urlScheme: null, supports: ['pay'] },
+  { displayName: 'Sample UPI', packageName: null, urlScheme: 'sampleupi://', supports: ['pay', 'mandate'] },
+];
+
+test("GatewayStatusReport.toJson gives the backend what Kotlin's toJson() gives", () => {
+  const { GatewayStatusReport } = loadIndex();
+  assert.deepEqual(GatewayStatusReport.toJson(sampleReport), fixture.gateway_status_report, `index.js and ${FIXTURE} disagree`);
+});
+
+test("UpiApp.toJsonArray gives the backend what Kotlin's toJsonArray() gives", () => {
+  const { UpiApp } = loadIndex();
+  assert.deepEqual(UpiApp.toJsonArray(sampleApps), fixture.upi_apps, `index.js and ${FIXTURE} disagree`);
+});
+
+test('GatewayStatusReport.toJson leaves the report it is given as it was', () => {
+  const { GatewayStatusReport } = loadIndex();
+  const report = structuredClone(sampleReport);
+  const json = GatewayStatusReport.toJson(report);
+  json.available[1].metadata.extras.environment = 'changed';
+  json.available.pop();
+  assert.deepEqual(report, sampleReport);
+});
+
+test('the report types name the same keys as the Kotlin SDK', () => {
+  const kotlinStatus = fs.readFileSync(path.join(__dirname, '../../kmp/sdk/shared/src/commonMain/kotlin/com/lokalapps/sdk/payment/model/GatewayMetadata.kt'), 'utf8');
+  // `@SerialName("key") val property`, or `val property` alone, in each data class: the backend's key for each.
+  const keysOf = (name) => [...(new RegExp(`data class ${name}\\(([\\s\\S]*?)\\n\\)`).exec(kotlinStatus)[1])
+    .matchAll(/(?:@SerialName\("([^"]+)"\)\s+)?val\s+(\w+)/g)].map(([, key, property]) => ({ key: key ?? property, property }));
+  for (const [kotlinName, jsonType] of [
+    ['GatewayStatusReport', 'GatewayStatusReportJson'],
+    ['AvailableGateway', 'AvailableGatewayJson'],
+    ['UnavailableGateway', 'UnavailableGatewayJson'],
+    ['GatewayMetadata', 'GatewayMetadataJson'],
+  ]) {
+    const fields = keysOf(kotlinName);
+    assert.ok(fields.length > 0, `nothing read for ${kotlinName}`);
+    assert.deepEqual(keysOfType(kotlinName), fields.map(({ property }) => property), `${kotlinName}'s JS type`);
+    assert.deepEqual(keysOfType(jsonType), fields.map(({ key }) => key), `${jsonType}`);
+  }
+});

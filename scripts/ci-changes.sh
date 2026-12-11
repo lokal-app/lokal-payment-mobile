@@ -14,6 +14,7 @@
 # - react-native/: react-native only.
 # - The workflows, scripts/, and the files that hold a version or a dependency's (gradle.properties, package.json,
 #   package-lock.json, libs.versions.toml): both. Each side reads them.
+# - The package's test-fixtures/: both. The SDK's tests and the package's tests each check against them.
 # - No paths at all: both, since that isn't a change this was written for.
 set -euo pipefail
 
@@ -27,6 +28,7 @@ while IFS= read -r path; do
     seen=true
     case "$path" in
         .github/*|scripts/*|*gradle.properties|*package.json|*package-lock.json|*libs.versions.toml) both ;;
+        react-native/lokal-payment-expo-sdk/test-fixtures/*) both ;;
         *.md|kmp/sdk/docs/*|react-native/docs/*|LICENSE) ;;
         kmp/sdk/*) both ;;
         kmp/*) kmp=true ;;

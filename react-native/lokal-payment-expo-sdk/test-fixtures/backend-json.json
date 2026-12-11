@@ -1,0 +1,32 @@
+{
+  "about": "What the backend receives from an app, with Kotlin's keys. The Kotlin SDK's BackendJsonFixtureTest builds the same sample report and apps and checks GatewayStatusReport.toJson() and List<UpiApp>.toJsonArray() give exactly this; index.test.js checks the React Native package's GatewayStatusReport.toJson and UpiApp.toJsonArray do too. Made-up values.",
+  "gateway_status_report": {
+    "payment_sdk_version": "9.9.9",
+    "available": [
+      {
+        "gateway": "upi_intent",
+        "metadata": { "module_version": "9.9.9", "vendor_sdk_version": "none" }
+      },
+      {
+        "gateway": "juspay",
+        "metadata": {
+          "module_version": "9.9.9",
+          "vendor_sdk_version": "1.2.3",
+          "extras": { "environment": "sandbox", "clientName": "demo_client" }
+        }
+      }
+    ],
+    "unavailable": [
+      {
+        "gateway": "native_iap",
+        "reason_code": "unsupported_platform",
+        "reason_message": "In-app purchase isn't supported on Android.",
+        "metadata": { "module_version": "9.9.9", "vendor_sdk_version": "unsupported" }
+      }
+    ]
+  },
+  "upi_apps": [
+    { "display_name": "Demo Pay", "package_name": "com.example.demopay", "url_scheme": null, "supports": ["pay"] },
+    { "display_name": "Sample UPI", "package_name": null, "url_scheme": "sampleupi://", "supports": ["pay", "mandate"] }
+  ]
+}

@@ -12,6 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org). Within a major versio
 - `pay` throws when the order isn't valid. In Kotlin a call to it compiles only in a function that opts in with `@OptIn(ThrowsInvalidPaymentOrder::class)`, as the reminder to catch that.
 - Gateways, each a module an app includes or leaves out: Razorpay Checkout, Razorpay Custom UI, UPI intent, Juspay, web checkout, and in-app purchase on iOS.
 - `gatewayStatus()` says which gateways the app's build has and which it can't use, with the reason. `installedUpiApps()` lists the UPI apps on the device.
+- What goes to the backend has the same keys from Kotlin and from React Native: a result's `resultBody`, the status report (`toJson()` in Kotlin, `GatewayStatusReport.toJson(report)` in the React Native package) and the UPI apps (`toJsonArray`).
 - For Kotlin Multiplatform apps on Android and iOS, and for Expo apps through the React Native package.
 - Built on Lokal Core 1.0: Payment logs through Core's logger and reads the current screen from it, so an app sets those up once for every Lokal SDK.
 

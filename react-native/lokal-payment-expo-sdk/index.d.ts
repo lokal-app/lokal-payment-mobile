@@ -76,6 +76,40 @@ export type GatewayStatusReport = {
   unavailable: UnavailableGateway[];
 };
 
+/** A gateway's metadata with the backend's keys. `extras` is left out when the gateway has none. */
+export type GatewayMetadataJson = {
+  module_version: string;
+  vendor_sdk_version: string;
+  extras?: Record<string, string>;
+};
+
+export type AvailableGatewayJson = {
+  gateway: PaymentGateway;
+  metadata: GatewayMetadataJson;
+};
+
+export type UnavailableGatewayJson = {
+  gateway: PaymentGateway;
+  reason_code: string;
+  reason_message: string;
+  metadata: GatewayMetadataJson;
+};
+
+/** A gateway status report with the backend's keys: what `GatewayStatusReport.toJson` returns. */
+export type GatewayStatusReportJson = {
+  payment_sdk_version: string;
+  available: AvailableGatewayJson[];
+  unavailable: UnavailableGatewayJson[];
+};
+
+export declare const GatewayStatusReport: {
+  /**
+   * The report from `gatewayStatus()` with the backend's keys, to send to the backend. The same as
+   * `GatewayStatusReport.toJson()` in the Kotlin SDK, as an object here, not JSON text.
+   */
+  toJson(report: GatewayStatusReport): GatewayStatusReportJson;
+};
+
 export type UpiApp = {
   displayName: string;
   packageName: string | null;
