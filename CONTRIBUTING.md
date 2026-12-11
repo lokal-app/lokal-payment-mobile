@@ -118,7 +118,7 @@ Outside a release, the placeholder is the only way the version changes. A releas
 
 - Branch from `main`, and keep a pull request to one change.
 - Add or update tests for what you change.
-- CI must pass: the Kotlin and React Native checks run when a maintainer sends the pull request to the merge queue, on `main` with the change applied. It's merged only if they pass, so run the checks above yourself first.
+- CI must pass: the Kotlin and React Native checks run when a maintainer sends the pull request to the merge queue, on `main` with the change applied. It's merged only if they pass, so run the checks above yourself first. CI runs only the checks a change can affect, by the paths it touches: a change to the docs runs none of the long ones, and one to the React Native package doesn't run the SDK's tests. [`scripts/ci-changes.sh`](scripts/ci-changes.sh) has the rules, and runs everything for a path it doesn't know.
 - Add a line to [CHANGELOG.md](CHANGELOG.md) under **Unreleased** when the change is one a user of Payment would notice. A final release puts its heading below **Unreleased**, so those lines become its own.
 
 ## Licence
