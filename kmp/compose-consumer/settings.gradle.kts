@@ -22,7 +22,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     // Core's settings plugin runs every Lokal SDK's settings-phase setup; naming Payment here puts its jar
     // on the settings classpath, where Core's plugins find it from any module.
-    id("com.lokalapps.sdk.core.settings") version "1.0.0-rc.4"
+    id("com.lokalapps.sdk.core.settings") version "1.0.0-rc.5"
     id("com.lokalapps.sdk.payment.settings") version "0.1.0-alpha.5"
 }
 
