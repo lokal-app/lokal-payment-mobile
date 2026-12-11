@@ -38,11 +38,13 @@ name: Publish Payment
 # npm job runs only when it does. There's no setting to turn that on or to forget to turn off.
 #
 # Needs these secrets: GPG_SIGNING_KEY (the armored private key), GPG_KEY_ID (the last 8 characters of its ID) and
-# GPG_KEY_PASSWORD. Lokal's Maven repository has the public half, in its keys/ folder.
+# GPG_KEY_PASSWORD. Lokal's Maven repository has the public half, in its keys/ folder. They're secrets of the `release`
+# environment, not of the repository: that environment takes jobs on payment-v* tags only. A workflow on any branch,
+# this one run by hand included, never gets the key; run by hand on a branch, this builds the same archive unsigned.
 #
 # What can start it: a pushed payment-v* tag, and a run by hand, which needs write access and publishes nothing. A
-# pull request can't, from a fork or from here. Who may push such a tag is the repository's to say, in its rules for
-# tags: nothing in this file holds it to the admins.
+# pull request can't, from a fork or from here. Who may push such a tag, and so who can get a release signed, is the
+# repository's to say, in its rules for tags: nothing in this file holds it to the admins.
 on:
   push:
     tags:
@@ -62,6 +64,8 @@ jobs:
   build:
     # The iOS targets, and their simulator tests, need Xcode.
     runs-on: macos-15
+    # The signing key is in this environment, which takes payment-v* tags only. Anything else runs with no environment.
+    environment: ${{ startsWith(github.ref, 'refs/tags/payment-v') && 'release' || '' }}
     defaults:
       run:
         working-directory: kmp/sdk
@@ -101,14 +105,21 @@ jobs:
         run: ./gradlew test allTests checkKotlinAbi validateLokalProducer
 
       - name: Build and sign the release
+        if: startsWith(github.ref, 'refs/tags/payment-v')
         run: ./gradlew releaseArchive --no-configuration-cache
         env:
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.GPG_KEY_ID }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_KEY_PASSWORD }}
 
+      # No key off a release tag, and none of its properties set: an empty one would still count as given.
+      - name: Build the release, unsigned
+        if: ${{ !startsWith(github.ref, 'refs/tags/payment-v') }}
+        run: ./gradlew releaseArchive --no-configuration-cache
+
       # Lokal's Maven repository would refuse an unsigned release. This says so here, where the cause is.
       - name: Check every file is signed
+        if: startsWith(github.ref, 'refs/tags/payment-v')
         run: |
           files="$(unzip -Z1 build/maven-repository.zip | grep -Ev '/$|\.(asc|md5|sha1|sha256|sha512)$' | sort)"
           unsigned="$(comm -23 <(echo "$files") <(unzip -Z1 build/maven-repository.zip | grep '\.asc$' | sed 's/\.asc$//' | sort))"
