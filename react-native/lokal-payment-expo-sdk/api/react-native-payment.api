@@ -1,16 +1,25 @@
 // @lokal-dev/react-native-payment's JS API. `payment` is the package itself, `plugin` is the options its
 // config plugin takes in app.json.
 // Written by `npm run api:update`. Within a release line a line here is only ever added.
+payment const GatewayStatusReport
 payment const LokalPayment
 payment const UpiApp
 payment field AvailableGateway.gateway: PaymentGateway
 payment field AvailableGateway.metadata: GatewayMetadata
+payment field AvailableGatewayJson.gateway: PaymentGateway
+payment field AvailableGatewayJson.metadata: GatewayMetadataJson
 payment field GatewayMetadata.extras: Record<string, string>
 payment field GatewayMetadata.moduleVersion: string
 payment field GatewayMetadata.vendorSdkVersion: string
+payment field GatewayMetadataJson.extras?: Record<string, string>
+payment field GatewayMetadataJson.module_version: string
+payment field GatewayMetadataJson.vendor_sdk_version: string
 payment field GatewayStatusReport.available: AvailableGateway[]
 payment field GatewayStatusReport.paymentSdkVersion: string
 payment field GatewayStatusReport.unavailable: UnavailableGateway[]
+payment field GatewayStatusReportJson.available: AvailableGatewayJson[]
+payment field GatewayStatusReportJson.payment_sdk_version: string
+payment field GatewayStatusReportJson.unavailable: UnavailableGatewayJson[]
 payment field LokalPaymentEvent.event: PaymentGatewayEvent
 payment field LokalPaymentEvent.gateway: PaymentGateway
 payment field LokalPaymentEvent.metadata: Record<string, unknown> | null
@@ -35,6 +44,10 @@ payment field UnavailableGateway.gateway: PaymentGateway
 payment field UnavailableGateway.metadata: GatewayMetadata
 payment field UnavailableGateway.reasonCode: string
 payment field UnavailableGateway.reasonMessage: string
+payment field UnavailableGatewayJson.gateway: PaymentGateway
+payment field UnavailableGatewayJson.metadata: GatewayMetadataJson
+payment field UnavailableGatewayJson.reason_code: string
+payment field UnavailableGatewayJson.reason_message: string
 payment field UpiApp.displayName: string
 payment field UpiApp.packageName: string | null
 payment field UpiApp.supports: UpiAction[]
@@ -43,6 +56,7 @@ payment field UpiAppJson.display_name: string
 payment field UpiAppJson.package_name: string | null
 payment field UpiAppJson.supports: UpiAction[]
 payment field UpiAppJson.url_scheme: string | null
+payment member GatewayStatusReport.toJson(report: GatewayStatusReport): GatewayStatusReportJson
 payment member LokalPayment.addListener(listener: (event: LokalPaymentEvent) => void): PaymentSubscription
 payment member LokalPayment.gatewayStatus(): Promise<GatewayStatusReport>
 payment member LokalPayment.installedUpiApps(): Promise<UpiApp[]>
@@ -50,9 +64,12 @@ payment member LokalPayment.juspayConfigure(initPayload: Record<string, unknown>
 payment member LokalPayment.pay(order: PaymentOrder): Promise<string>
 payment member UpiApp.toJsonArray(apps: readonly UpiApp[]): UpiAppJson[]
 payment type AvailableGateway
+payment type AvailableGatewayJson
 payment type CancelReason
 payment type GatewayMetadata
+payment type GatewayMetadataJson
 payment type GatewayStatusReport
+payment type GatewayStatusReportJson
 payment type LokalPaymentEvent
 payment type PaymentGateway = string
 payment type PaymentGatewayEvent
@@ -60,6 +77,7 @@ payment type PaymentOrder
 payment type PaymentResultBody
 payment type PaymentSubscription
 payment type UnavailableGateway
+payment type UnavailableGatewayJson
 payment type UpiAction
 payment type UpiApp
 payment type UpiAppJson

@@ -67,10 +67,11 @@ data class GatewayStatusReport(
     val unavailable: List<UnavailableGateway>,
 ) {
     /**
-     * Serializes the whole report — every gateway, its metadata and (for
-     * unavailable ones) the reason — to a JSON string, handy for logging or
-     * shipping to diagnostics. [PaymentGateway] values encode as their
-     * [PaymentGateway.code] (e.g. `"juspay"`).
+     * The whole report, every gateway with its metadata and (for unavailable
+     * ones) the reason, as JSON text with the backend's keys (`payment_sdk_version`,
+     * `reason_code`, ...): to send to the backend, or to log. [PaymentGateway]
+     * values encode as their [PaymentGateway.code] (e.g. `"juspay"`). The React
+     * Native package's `GatewayStatusReport.toJson(report)` gives the same keys.
      */
     fun toJson(): String = lenientJson.encodeToString(this)
 }

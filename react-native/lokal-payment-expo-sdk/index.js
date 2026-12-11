@@ -60,4 +60,31 @@ const UpiApp = {
   },
 };
 
-module.exports = { LokalPayment, UpiApp };
+// What Kotlin's GatewayStatusReport.toJson() gives a Kotlin app: the report from gatewayStatus() with the backend's
+// keys (the @SerialName in the Kotlin SDK). Like Kotlin, a gateway's metadata leaves out extras when it has none, and
+// copies the keys inside extras as they are: they're the gateway's own, not the SDK's.
+function gatewayMetadataJson(metadata) {
+  const json = { module_version: metadata.moduleVersion, vendor_sdk_version: metadata.vendorSdkVersion };
+  if (metadata.extras && Object.keys(metadata.extras).length > 0) json.extras = { ...metadata.extras };
+  return json;
+}
+
+const GatewayStatusReport = {
+  toJson(report) {
+    return {
+      payment_sdk_version: report.paymentSdkVersion,
+      available: report.available.map((entry) => ({
+        gateway: entry.gateway,
+        metadata: gatewayMetadataJson(entry.metadata),
+      })),
+      unavailable: report.unavailable.map((entry) => ({
+        gateway: entry.gateway,
+        reason_code: entry.reasonCode,
+        reason_message: entry.reasonMessage,
+        metadata: gatewayMetadataJson(entry.metadata),
+      })),
+    };
+  },
+};
+
+module.exports = { LokalPayment, UpiApp, GatewayStatusReport };

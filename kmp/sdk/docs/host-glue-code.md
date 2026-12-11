@@ -244,7 +244,24 @@ val canPayWithJuspay = report.available.any { it.gateway == PaymentGateway.JUSPA
 | `available` | The gateways that can take a payment now, each with its `metadata`: the module's version and the vendor SDK's version. |
 | `unavailable` | The gateways that are in the build and can't pay now, each with a `reasonCode` and a `reasonMessage`: one the platform doesn't support, or Juspay before `configure`. |
 
-A gateway whose module isn't in the build is in neither list. Offer a payment option only when its gateway is under `available`. Call `gatewayStatus()` again when it matters, such as after `JuspaySdk.configure`: a gateway can become ready while the app runs. `report.toJson()` gives the whole report as JSON text, for a log.
+A gateway whose module isn't in the build is in neither list. Offer a payment option only when its gateway is under `available`. Call `gatewayStatus()` again when it matters, such as after `JuspaySdk.configure`: a gateway can become ready while the app runs.
+
+`report.toJson()` gives the whole report as JSON text, with the backend's keys, to send to the backend or put in a log:
+
+```json
+{
+  "payment_sdk_version": "1.0.0",
+  "available": [
+    { "gateway": "upi_intent", "metadata": { "module_version": "1.0.0", "vendor_sdk_version": "none" } }
+  ],
+  "unavailable": [
+    { "gateway": "native_iap", "reason_code": "unsupported_platform", "reason_message": "In-app purchase isn't supported on Android.",
+      "metadata": { "module_version": "1.0.0", "vendor_sdk_version": "unsupported" } }
+  ]
+}
+```
+
+A gateway's `metadata` has `extras` only when the gateway gives some, and the keys inside `extras` are the gateway's own.
 
 ## The UPI apps on the phone
 
@@ -310,6 +327,18 @@ Log.setLogger(appLogger) // an implementation of LokalLogger
 `LokalLogger` has `d`, `i`, `w`, `e` and `nonFatal`. Send `nonFatal` to the app's crash reporter: Payment reports there what shouldn't happen, such as an order the backend built wrongly.
 
 The order passed to `pay` and each result body are logged at debug level only, because they can hold customer details. Keep debug lines out of a release build's logs.
+
+## What to send to the backend
+
+Three things Payment gives an app are meant for its backend, already with the backend's keys. Send them as they are:
+
+| What | Kotlin | React Native |
+|---|---|---|
+| A payment's result, for the results API | `event.resultBody()`, a `JsonObject` (`resultBodyJson()` as text) | `event.resultBody` |
+| The gateway status report | `report.toJson()`, JSON text | `GatewayStatusReport.toJson(report)`, an object |
+| The UPI apps on the phone | `apps.toJsonArray()`, a `JsonArray` | `UpiApp.toJsonArray(apps)` |
+
+Each gives the same keys on both. The tests of both sides check that against one file, `react-native/lokal-payment-expo-sdk/test-fixtures/backend-json.json`.
 
 ## JSON helpers
 

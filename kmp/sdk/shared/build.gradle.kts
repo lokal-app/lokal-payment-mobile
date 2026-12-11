@@ -78,3 +78,11 @@ kotlin {
         }
     }
 }
+
+// BackendJsonFixtureTest reads a fixture the React Native package's tests read too, outside this module. Declared as
+// an input so a change to it runs the test again, not a result from before the change.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootDir.resolve("../../react-native/lokal-payment-expo-sdk/test-fixtures/backend-json.json"))
+        .withPropertyName("backendJsonFixture")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

@@ -16,6 +16,15 @@ requireNativeModule('LokalPayment')
 | `juspayConfigure(payload, tenantId)` | `LokalPayment.juspayConfigure` | Configure optional Juspay integration on the main queue |
 | `addListener(...)` | `onPaymentEvent` | Observe UI and payment-result events |
 
+Two helpers are plain JavaScript, with no native call. They give the backend the keys the Kotlin SDK gives it, so one backend serves both kinds of app:
+
+| JavaScript API | Kotlin equivalent | Gives |
+|---|---|---|
+| `GatewayStatusReport.toJson(report)` | `GatewayStatusReport.toJson()` | The report from `gatewayStatus()`, with snake_case keys (`payment_sdk_version`, `reason_code`, …), as an object |
+| `UpiApp.toJsonArray(apps)` | `List<UpiApp>.toJsonArray()` | The apps from `installedUpiApps()`, with snake_case keys |
+
+A payment's result needs no helper: each terminal event already carries `resultBody`, built by the Kotlin SDK.
+
 [`index.d.ts`](../lokal-payment-expo-sdk/index.d.ts) is the consumer contract. The KMP API remains the domain authority behind it. Logging is not part of this surface: it comes from `@lokal-dev/react-native-core` (section 6).
 
 ### `juspayConfigure()`
