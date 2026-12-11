@@ -102,7 +102,7 @@ Payment edits none of the app's Gradle files. Everything comes from Core, driven
 
 ```groovy
 plugins {
-  id "com.lokalapps.sdk.core.host-android" version "1.0.0-rc.4"
+  id "com.lokalapps.sdk.core.host-android" version "1.0.0-rc.5"
 }
 ```
 
@@ -113,7 +113,7 @@ Core's Android host plugin, which Core writes for every app. It finds Payment's 
 Written by Core: its own settings, then Payment's two properties, then the list of the properties SDKs set (so the next prebuild can remove one Payment stops setting):
 
 ```properties
-lokalCoreVersion=1.0.0-rc.4
+lokalCoreVersion=1.0.0-rc.5
 lokalUseMavenLocal=false
 lokalMavenRepositories=
 lokalCorePermissions=
@@ -138,7 +138,7 @@ Core writes `.lokal-kmp/gradle.properties` with the same Payment properties plus
 ```properties
 lokalConsumerRoot=/absolute/path/to/consumer
 lokalIosProjectName=RNLokalPayment
-lokalCoreVersion=1.0.0-rc.4
+lokalCoreVersion=1.0.0-rc.5
 lokalUseMavenLocal=false
 lokalMavenRepositories=
 lokalCorePermissions=

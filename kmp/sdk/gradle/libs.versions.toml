@@ -2,7 +2,7 @@
 # Lokal Core SDK: shared runtime (logging, HostApp, images, test kit) and the producer/host
 # Gradle tooling. Pinned here; consumers receive the host tooling transitively through this
 # SDK's plugins.
-lokal-core-sdk = "1.0.0-rc.4"
+lokal-core-sdk = "1.0.0-rc.5"
 agp = "9.2.1"
 # Producer toolchain: must support this repo's Gradle 9.6.1, AGP 9.2.1, and
 # current Xcode. This is intentionally separate from published-kotlin-baseline below.

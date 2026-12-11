@@ -10,7 +10,7 @@ Three pages cover a Kotlin Multiplatform app:
 
 To add a gateway to the SDK itself, read [`adding-a-new-gateway.md`](adding-a-new-gateway.md).
 
-In the snippets, `<version>` is the Payment release you're installing, and `<core-version>` is the Lokal Core version that release was built on, or a newer one of the same major version. The sources in this repository are built on Core `1.0.0-rc.4`. The paths and names in the snippets are the demo's, [`kmp/compose-consumer/`](../../compose-consumer/README.md): use your app's own.
+In the snippets, `<version>` is the Payment release you're installing, and `<core-version>` is the Lokal Core version that release was built on, or a newer one of the same major version. The sources in this repository are built on Core `1.0.0-rc.5`. The paths and names in the snippets are the demo's, [`kmp/compose-consumer/`](../../compose-consumer/README.md): use your app's own.
 
 ## How it fits together
 

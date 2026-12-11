@@ -1,12 +1,3 @@
-public final class com/lokalapps/sdk/payment/GatewayResultScope {
-	public final fun close (Ljava/lang/Throwable;)Z
-	public static synthetic fun close$default (Lcom/lokalapps/sdk/payment/GatewayResultScope;Ljava/lang/Throwable;ILjava/lang/Object;)Z
-	public final fun launch (Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/Job;
-	public final fun runUntilClosed (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun sendTerminal (Lcom/lokalapps/sdk/payment/model/PaymentGatewayEvent$PaymentResult;)V
-	public final fun sendUi (Lcom/lokalapps/sdk/payment/model/PaymentGatewayEvent$GatewayUi;)V
-}
-
 public final class com/lokalapps/sdk/payment/LokalPaymentSdk {
 	public static final field INSTANCE Lcom/lokalapps/sdk/payment/LokalPaymentSdk;
 	public static final field VERSION Ljava/lang/String;
@@ -15,26 +6,6 @@ public final class com/lokalapps/sdk/payment/LokalPaymentSdk {
 	public final fun installedUpiApps ()Ljava/util/List;
 	public final fun pay (Ljava/lang/String;)Ljava/lang/String;
 	public final fun pay (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/String;
-	public final fun register (Lcom/lokalapps/sdk/payment/PaymentGatewayHandler;)V
-	public final fun registerUnavailable (Lcom/lokalapps/sdk/payment/model/PaymentGateway;Ljava/lang/String;Ljava/lang/String;Lcom/lokalapps/sdk/payment/model/GatewayMetadata;)V
-}
-
-public abstract interface class com/lokalapps/sdk/payment/PaymentGatewayHandler {
-	public abstract fun getCapabilities ()Ljava/util/Set;
-	public abstract fun getGateway ()Lcom/lokalapps/sdk/payment/model/PaymentGateway;
-	public abstract fun getMetadata ()Lcom/lokalapps/sdk/payment/model/GatewayMetadata;
-	public abstract fun pay (Lkotlinx/serialization/json/JsonObject;)Lkotlinx/coroutines/flow/Flow;
-	public abstract fun readiness ()Lcom/lokalapps/sdk/payment/model/GatewayReadiness;
-}
-
-public final class com/lokalapps/sdk/payment/PaymentGatewayHandler$DefaultImpls {
-	public static fun getCapabilities (Lcom/lokalapps/sdk/payment/PaymentGatewayHandler;)Ljava/util/Set;
-	public static fun readiness (Lcom/lokalapps/sdk/payment/PaymentGatewayHandler;)Lcom/lokalapps/sdk/payment/model/GatewayReadiness;
-}
-
-public final class com/lokalapps/sdk/payment/PaymentGatewayHandlerKt {
-	public static final field BAD_GATEWAY_CONFIG Ljava/lang/String;
-	public static final fun gatewayCallbackFlow (Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function3;)Lkotlinx/coroutines/flow/Flow;
 }
 
 public abstract interface annotation class com/lokalapps/sdk/payment/PaymentModuleApi : java/lang/annotation/Annotation {
@@ -43,49 +14,8 @@ public abstract interface annotation class com/lokalapps/sdk/payment/PaymentModu
 public abstract interface annotation class com/lokalapps/sdk/payment/ThrowsInvalidPaymentOrder : java/lang/annotation/Annotation {
 }
 
-public abstract interface class com/lokalapps/sdk/payment/TypedPaymentGatewayHandler : com/lokalapps/sdk/payment/PaymentGatewayHandler {
-	public abstract fun getConfigSerializer ()Lkotlinx/serialization/KSerializer;
-	public abstract fun handle (Lcom/lokalapps/sdk/payment/GatewayResultScope;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun pay (Lkotlinx/serialization/json/JsonObject;)Lkotlinx/coroutines/flow/Flow;
-}
-
-public final class com/lokalapps/sdk/payment/TypedPaymentGatewayHandler$DefaultImpls {
-	public static fun getCapabilities (Lcom/lokalapps/sdk/payment/TypedPaymentGatewayHandler;)Ljava/util/Set;
-	public static fun pay (Lcom/lokalapps/sdk/payment/TypedPaymentGatewayHandler;Lkotlinx/serialization/json/JsonObject;)Lkotlinx/coroutines/flow/Flow;
-	public static fun readiness (Lcom/lokalapps/sdk/payment/TypedPaymentGatewayHandler;)Lcom/lokalapps/sdk/payment/model/GatewayReadiness;
-}
-
-public final class com/lokalapps/sdk/payment/infrastructure/BridgeErrorCodes {
-	public static final field ACTIVITY_LAUNCH_FAILED Ljava/lang/String;
-	public static final field HANDOFF_IN_PROGRESS Ljava/lang/String;
-	public static final field INSTANCE Lcom/lokalapps/sdk/payment/infrastructure/BridgeErrorCodes;
-}
-
-public final class com/lokalapps/sdk/payment/infrastructure/OperationProxy {
-	public fun <init> (Landroidx/activity/ComponentActivity;Lcom/lokalapps/sdk/payment/infrastructure/SinglePendingOperation;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
-	public synthetic fun <init> (Landroidx/activity/ComponentActivity;Lcom/lokalapps/sdk/payment/infrastructure/SinglePendingOperation;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun deliverTerminal (Lkotlin/jvm/functions/Function1;)Z
-	public final fun takeLaunchOrSettle ()Ljava/lang/Object;
-}
-
-public final class com/lokalapps/sdk/payment/infrastructure/SinglePendingOperation {
-	public fun <init> ()V
-	public final fun clearIfOwned (Lcom/lokalapps/sdk/payment/infrastructure/SinglePendingOperation$Entry;)Z
-	public final fun live ()Lcom/lokalapps/sdk/payment/infrastructure/SinglePendingOperation$Entry;
-	public final fun tryInstall (Ljava/lang/Object;Ljava/lang/Object;)Lcom/lokalapps/sdk/payment/infrastructure/SinglePendingOperation$Entry;
-}
-
-public final class com/lokalapps/sdk/payment/infrastructure/SinglePendingOperation$Entry {
-	public final fun deliverTerminalOnce (Lkotlin/jvm/functions/Function1;)Z
-	public final fun takeData ()Ljava/lang/Object;
-}
-
 public final class com/lokalapps/sdk/payment/json/JsonConversions_androidKt {
 	public static final fun toOrgJson (Lkotlinx/serialization/json/JsonObject;)Lorg/json/JSONObject;
-}
-
-public final class com/lokalapps/sdk/payment/json/LenientJsonKt {
-	public static final fun getLenientJson ()Lkotlinx/serialization/json/Json;
 }
 
 public final class com/lokalapps/sdk/payment/metadata/m_shared/PaymentSharedSdkInfo {
@@ -134,13 +64,6 @@ public final class com/lokalapps/sdk/payment/model/CancelReason : java/lang/Enum
 	public static fun values ()[Lcom/lokalapps/sdk/payment/model/CancelReason;
 }
 
-public final class com/lokalapps/sdk/payment/model/GatewayCapability : java/lang/Enum {
-	public static final field SELF_REPORTS_UI Lcom/lokalapps/sdk/payment/model/GatewayCapability;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lcom/lokalapps/sdk/payment/model/GatewayCapability;
-	public static fun values ()[Lcom/lokalapps/sdk/payment/model/GatewayCapability;
-}
-
 public final class com/lokalapps/sdk/payment/model/GatewayMetadata {
 	public static final field Companion Lcom/lokalapps/sdk/payment/model/GatewayMetadata$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
@@ -171,29 +94,6 @@ public final synthetic class com/lokalapps/sdk/payment/model/GatewayMetadata$$se
 
 public final class com/lokalapps/sdk/payment/model/GatewayMetadata$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
-}
-
-public abstract interface class com/lokalapps/sdk/payment/model/GatewayReadiness {
-}
-
-public final class com/lokalapps/sdk/payment/model/GatewayReadiness$NotReady : com/lokalapps/sdk/payment/model/GatewayReadiness {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
-	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/lokalapps/sdk/payment/model/GatewayReadiness$NotReady;
-	public static synthetic fun copy$default (Lcom/lokalapps/sdk/payment/model/GatewayReadiness$NotReady;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/lokalapps/sdk/payment/model/GatewayReadiness$NotReady;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getReasonCode ()Ljava/lang/String;
-	public final fun getReasonMessage ()Ljava/lang/String;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/lokalapps/sdk/payment/model/GatewayReadiness$Ready : com/lokalapps/sdk/payment/model/GatewayReadiness {
-	public static final field INSTANCE Lcom/lokalapps/sdk/payment/model/GatewayReadiness$Ready;
-	public fun equals (Ljava/lang/Object;)Z
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/lokalapps/sdk/payment/model/GatewayStatusReport {
