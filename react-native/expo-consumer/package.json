@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@lokal-dev/react-native-core": "1.0.0-rc.5",
-    "@lokal-dev/react-native-payment": "1.0.0-rc.1",
+    "@lokal-dev/react-native-payment": "1.0.0-rc.2",
     "@react-navigation/native": "^7.4.1",
     "@react-navigation/native-stack": "^7.19.2",
     "expo": "~57.0.14",
