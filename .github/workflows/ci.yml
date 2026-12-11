@@ -108,7 +108,8 @@ jobs:
           QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           case "$GITHUB_EVENT_NAME" in
-            merge_group) needs="$(git diff --name-only "$QUEUE_BASE" HEAD | scripts/ci-changes.sh)" ;;
+            # --no-renames lists a moved file's old path too: a move out of the SDK into docs/ isn't a docs-only change.
+            merge_group) needs="$(git diff --name-only --no-renames "$QUEUE_BASE" HEAD | scripts/ci-changes.sh)" ;;
             *) needs="$(printf 'kmp=true\nreact-native=true\n')" ;;
           esac
           echo "$needs"
