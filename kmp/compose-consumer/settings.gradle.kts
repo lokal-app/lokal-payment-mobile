@@ -23,7 +23,7 @@ plugins {
     // Core's settings plugin runs every Lokal SDK's settings-phase setup; naming Payment here puts its jar
     // on the settings classpath, where Core's plugins find it from any module.
     id("com.lokalapps.sdk.core.settings") version "1.0.0-rc.5"
-    id("com.lokalapps.sdk.payment.settings") version "1.0.0-rc.1"
+    id("com.lokalapps.sdk.payment.settings") version "1.0.0-rc.2"
 }
 
 dependencyResolutionManagement {
