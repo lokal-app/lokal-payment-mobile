@@ -1,0 +1,20 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.lokalapps.sdk.payment:web-checkout>
+final object com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo { // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo|null[0]
+    final val id // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo.id.<get-id>|<get-id>(){}[0]
+    final val identity // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo.identity|{}identity[0]
+        final fun <get-identity>(): com.lokalapps.sdk.core.identity/SdkIdentity // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo.identity.<get-identity>|<get-identity>(){}[0]
+    final val module // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo.module|{}module[0]
+        final fun <get-module>(): kotlin/String // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo.module.<get-module>|<get-module>(){}[0]
+    final val nickname // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo.nickname|{}nickname[0]
+        final fun <get-nickname>(): kotlin/String // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo.nickname.<get-nickname>|<get-nickname>(){}[0]
+    final val version // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo.version|{}version[0]
+        final fun <get-version>(): kotlin/String // com.lokalapps.sdk.payment.metadata.m_gateways.m_web_2dcheckout/PaymentGatewaysWebCheckoutSdkInfo.version.<get-version>|<get-version>(){}[0]
+}

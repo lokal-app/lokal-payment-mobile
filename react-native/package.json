@@ -1,0 +1,13 @@
+{
+  "name": "lokal-react-native-payment",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "lokal-payment-expo-sdk",
+    "expo-consumer"
+  ],
+  "scripts": {
+    "test:sdk": "npm --workspace @lokal-dev/react-native-payment test",
+    "prebuild": "npm --workspace lokal-payment-expo-consumer run prebuild"
+  }
+}

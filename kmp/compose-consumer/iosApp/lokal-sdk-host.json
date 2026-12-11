@@ -1,0 +1,224 @@
+{
+  "note": "Written by Lokal Core's build plugin. Do not edit; commit it with the project.",
+  "format": 1,
+  "platform": "ios",
+  "writtenBy": "1.0.0-rc.4",
+  "host": ":composeApp",
+  "infoPlists": [
+    {
+      "path": "iosApp/Info.plist",
+      "keys": [
+        {
+          "key": "LSApplicationQueriesSchemes",
+          "type": "array",
+          "createdKey": true,
+          "items": [
+            {
+              "value": "amazonpay",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "aufmobile",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "aunb",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "bajajpayupi",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "bhim",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "canaraaipe",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "credpay",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "cugext",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "curieapp",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "devtools",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "fpupi",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "hdfcbanknb",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "imobileappnb",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "indmoney",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "jupiter",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "kiwi",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "lxme",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "magnetapp",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "mobikwik",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "myairtel",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "navipay",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "paytmmp",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "phonepe",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "popclubapp",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "postpe",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "ppe",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "salaryse",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "scapia",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "simplypayupi",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "slice-upi",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "super",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "tez",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "tnupi",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            },
+            {
+              "value": "whatsapp",
+              "from": "payment/shared",
+              "addedBy": "0.1.0-alpha.4"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "xcodeProjects": [
+    {
+      "path": "iosApp.xcodeproj",
+      "packages": [
+        {
+          "target": "iosApp",
+          "relativePath": "../composeApp/build/lokal/LokalSdkUmbrella",
+          "product": "LokalSdkUmbrella",
+          "from": "core",
+          "addedBy": "0.1.0-alpha.4",
+          "buildFile": "8095CA9CC2DAD0BEF32143C9",
+          "packageReference": "71857EBCD0B24F25FA1ED997",
+          "productDependency": "B8A4C512C1574C0152A1B69C",
+          "createdArrays": []
+        }
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "path": "iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme",
+      "createdPreActions": true,
+      "preActions": [
+        {
+          "title": "Lokal SDK build tools prebuild",
+          "script": "\"$SRCROOT/../composeApp/build/lokal/LokalSdkUmbrella/lokal-prebuild.sh\"",
+          "from": "core",
+          "addedBy": "0.1.0-alpha.4"
+        }
+      ]
+    }
+  ],
+  "resources": []
+}

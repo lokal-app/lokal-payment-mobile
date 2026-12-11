@@ -1,0 +1,8 @@
+# Direct Kotlin/Native cinterop against RazorpayStandard.xcframework and its
+# RazorpayCore.xcframework dependency (fetched by fetchRazorpayXcFramework in
+# build.gradle.kts). `package`
+# is the Kotlin package the generated bindings land in — iosMain imports it as
+# vendor.razorpay.*.
+language = Objective-C
+modules = RazorpayStandard
+package = vendor.razorpay

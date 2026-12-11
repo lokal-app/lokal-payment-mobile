@@ -1,0 +1,80 @@
+// @lokal-dev/react-native-payment's JS API. `payment` is the package itself, `plugin` is the options its
+// config plugin takes in app.json.
+// Written by `npm run api:update`. Within a release line a line here is only ever added.
+payment const LokalPayment
+payment const UpiApp
+payment field AvailableGateway.gateway: PaymentGateway
+payment field AvailableGateway.metadata: GatewayMetadata
+payment field GatewayMetadata.extras: Record<string, string>
+payment field GatewayMetadata.moduleVersion: string
+payment field GatewayMetadata.vendorSdkVersion: string
+payment field GatewayStatusReport.available: AvailableGateway[]
+payment field GatewayStatusReport.paymentSdkVersion: string
+payment field GatewayStatusReport.unavailable: UnavailableGateway[]
+payment field LokalPaymentEvent.event: PaymentGatewayEvent
+payment field LokalPaymentEvent.gateway: PaymentGateway
+payment field LokalPaymentEvent.metadata: Record<string, unknown> | null
+payment field LokalPaymentEvent.operationId: string
+payment field LokalPaymentEvent.paymentOrderId: string
+payment field LokalPaymentEvent.resultBody: PaymentResultBody | null
+payment field PaymentOrder.gateway_checkout: PaymentGateway
+payment field PaymentOrder.gateway_checkout_config: Record<string, unknown>
+payment field PaymentOrder.metadata?: Record<string, unknown> | null
+payment field PaymentOrder.payment_order_id: string
+payment field PaymentOrder[string]: unknown
+payment field PaymentResultBody.cancel_reason?: CancelReason
+payment field PaymentResultBody.failure_code?: string
+payment field PaymentResultBody.failure_message?: string
+payment field PaymentResultBody.gateway_checkout: PaymentGateway
+payment field PaymentResultBody.gateway_checkout_data?: Record<string, unknown>
+payment field PaymentResultBody.metadata?: Record<string, unknown>
+payment field PaymentResultBody.payment_order_id: string
+payment field PaymentResultBody.status: 'success' | 'pending' | 'failure' | 'cancelled'
+payment field PaymentSubscription.remove(): void
+payment field UnavailableGateway.gateway: PaymentGateway
+payment field UnavailableGateway.metadata: GatewayMetadata
+payment field UnavailableGateway.reasonCode: string
+payment field UnavailableGateway.reasonMessage: string
+payment field UpiApp.displayName: string
+payment field UpiApp.packageName: string | null
+payment field UpiApp.supports: UpiAction[]
+payment field UpiApp.urlScheme: string | null
+payment field UpiAppJson.display_name: string
+payment field UpiAppJson.package_name: string | null
+payment field UpiAppJson.supports: UpiAction[]
+payment field UpiAppJson.url_scheme: string | null
+payment member LokalPayment.addListener(listener: (event: LokalPaymentEvent) => void): PaymentSubscription
+payment member LokalPayment.gatewayStatus(): Promise<GatewayStatusReport>
+payment member LokalPayment.installedUpiApps(): Promise<UpiApp[]>
+payment member LokalPayment.juspayConfigure(initPayload: Record<string, unknown>, tenantId?: string | null): Promise<void>
+payment member LokalPayment.pay(order: PaymentOrder): Promise<string>
+payment member UpiApp.toJsonArray(apps: readonly UpiApp[]): UpiAppJson[]
+payment type AvailableGateway
+payment type CancelReason
+payment type GatewayMetadata
+payment type GatewayStatusReport
+payment type LokalPaymentEvent
+payment type PaymentGateway = string
+payment type PaymentGatewayEvent
+payment type PaymentOrder
+payment type PaymentResultBody
+payment type PaymentSubscription
+payment type UnavailableGateway
+payment type UpiAction
+payment type UpiApp
+payment type UpiAppJson
+payment variant CancelReason = 'unknown'
+payment variant CancelReason = 'user_dismissed'
+payment variant PaymentGatewayEvent = { type: 'bridge_contract_error'; message: string; }
+payment variant PaymentGatewayEvent = { type: 'cancelled'; reason: CancelReason; }
+payment variant PaymentGatewayEvent = { type: 'failure'; code: string | null; message: string; gatewayData: Record<string, unknown> | null; }
+payment variant PaymentGatewayEvent = { type: 'pending'; gatewayData: Record<string, unknown>; }
+payment variant PaymentGatewayEvent = { type: 'success'; gatewayData: Record<string, unknown>; }
+payment variant PaymentGatewayEvent = { type: 'ui_dismissed'; }
+payment variant PaymentGatewayEvent = { type: 'ui_presented'; }
+payment variant UpiAction = 'mandate'
+payment variant UpiAction = 'pay'
+plugin field LokalPaymentPluginProps.gateways?: unknown
+plugin field LokalPaymentPluginProps.juspay?: { clientId?: unknown; }
+plugin field LokalPaymentPluginProps.storeKitConfiguration?: unknown
+plugin type LokalPaymentPluginProps

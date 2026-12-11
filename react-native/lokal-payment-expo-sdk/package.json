@@ -1,0 +1,47 @@
+{
+  "name": "@lokal-dev/react-native-payment",
+  "version": "0.1.0-alpha.5",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lokal-app/lokal-payment-mobile.git",
+    "directory": "react-native/lokal-payment-expo-sdk"
+  },
+  "lokalPaymentSdk": {
+    "nativeVersion": "0.1.0-alpha.5"
+  },
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "android/build.gradle",
+    "android/src/main",
+    "expo-module.config.json",
+    "ios",
+    "kmp",
+    "plugin/build",
+    "app.plugin.js",
+    "index.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "build:plugin": "tsc -p plugin",
+    "prepare": "npm run build:plugin",
+    "prepack": "npm run build:plugin",
+    "api:check": "node scripts/js-api.js",
+    "api:update": "node scripts/js-api.js --update",
+    "test": "npm run build:plugin && npm run api:check && node --test plugin/withLokalPayment.test.js plugin/withStoreKitConfiguration.test.js index.test.js"
+  },
+  "peerDependencies": {
+    "@lokal-dev/react-native-core": "*",
+    "expo": ">=54.0.0",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@types/node": "~26.6.2",
+    "typescript": "~5.9.3"
+  }
+}

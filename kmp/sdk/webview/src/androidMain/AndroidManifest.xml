@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The WebView loads remote content. Normal permission, auto-granted;
+         merged into the host (virtually every app already declares it). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Proxy Activity that owns the WebView. Merged into the host app so the
+         SDK is self-contained: consumers register nothing. Unlike the gateway
+         proxies this one is a normal (non-translucent) full-screen Activity —
+         the WebView is the visible UI. No auto-init provider: :webview is a
+         passive building block with no PaymentGatewayHandler to register
+         (the current Activity comes from Core's HostApp). -->
+    <application>
+        <activity
+            android:name="com.lokalapps.sdk.payment.webview.WebViewActivity"
+            android:exported="false"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize" />
+    </application>
+
+</manifest>

@@ -1,0 +1,21 @@
+package com.lokalapps.sdk.payment.upiintent
+
+import android.content.Context
+import androidx.startup.Initializer
+import com.lokalapps.sdk.payment.PaymentGatewayHandler
+import com.lokalapps.sdk.core.app.SdkInitializer
+
+/**
+ * AndroidX App Startup hook that registers [UpiIntentGatewayHandler] with zero host code:
+ * returning the object from [start] references it, running its `init` block,
+ * which registers it with LokalPaymentSdk. Declared via a manifest
+ * `<meta-data>` merged into App Startup's single provider. Runs synchronously
+ * at process start, with Core's `HostApp` already installed. Mirrors `RazorpayCustomUiInitializer`.
+ */
+class UpiIntentInitializer : SdkInitializer<PaymentGatewayHandler>() {
+
+    override fun start(context: Context): PaymentGatewayHandler = UpiIntentGatewayHandler
+
+    /** Declared on the hook itself, not inherited: AndroidX Startup's lint reads it from this class. */
+    override fun dependencies(): List<Class<out Initializer<*>>> = emptyList()
+}

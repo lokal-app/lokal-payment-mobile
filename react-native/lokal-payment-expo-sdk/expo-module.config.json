@@ -1,0 +1,16 @@
+{
+  "platforms": [
+    "android",
+    "apple"
+  ],
+  "android": {
+    "modules": [
+      "com.lokalapps.sdk.payment.reactnative.LokalPaymentModule"
+    ]
+  },
+  "apple": {
+    "modules": [
+      "LokalPaymentModule"
+    ]
+  }
+}

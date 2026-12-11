@@ -1,0 +1,15 @@
+{
+  "originHash" : "c3f8dc3995f980036f84f5dd75e5424c79bf363eb7257de4008bcf2c3ae69297",
+  "pins" : [
+    {
+      "identity" : "razorpay-pod",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/razorpay/razorpay-pod",
+      "state" : {
+        "revision" : "7b6d23f487eb5d3116bdb04e26f3dcb949b412c7",
+        "version" : "1.5.2"
+      }
+    }
+  ],
+  "version" : 3
+}

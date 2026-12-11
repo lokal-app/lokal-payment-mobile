@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Package visibility (Android 11+) so LokalPaymentSdk.installedUpiApps()
+         can see every app that handles the standard upi://pay deep link when
+         it queries PackageManager. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="upi" android:host="pay"  />
+        </intent>
+        <!-- UPI AutoPay links. The UPI intent gateway offers only apps that handle the
+             link it is about to launch, so an app that takes mandates must be visible
+             for that check too. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="upi" android:host="mandate" />
+        </intent>
+    </queries>
+
+</manifest>

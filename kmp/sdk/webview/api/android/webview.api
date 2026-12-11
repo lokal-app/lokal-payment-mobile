@@ -1,0 +1,85 @@
+public final class com/lokalapps/sdk/payment/metadata/m_webview/PaymentWebviewSdkInfo {
+	public static final field INSTANCE Lcom/lokalapps/sdk/payment/metadata/m_webview/PaymentWebviewSdkInfo;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getIdentity ()Lcom/lokalapps/sdk/core/identity/SdkIdentity;
+	public final fun getModule ()Ljava/lang/String;
+	public final fun getNickname ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+}
+
+public final class com/lokalapps/sdk/payment/webview/AndroidWebViewSessionKt {
+	public static final fun createWebViewSession (Lcom/lokalapps/sdk/payment/webview/WebViewConfig;)Lcom/lokalapps/sdk/payment/webview/WebViewSession;
+}
+
+public abstract interface class com/lokalapps/sdk/payment/webview/JsBridgeHandler {
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun onMessage (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/lokalapps/sdk/payment/webview/TrustedWebHost {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getScheme ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/lokalapps/sdk/payment/webview/WebViewConfig {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/lokalapps/sdk/payment/webview/WebViewListener;Ljava/util/Set;Ljava/util/List;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/lokalapps/sdk/payment/webview/WebViewListener;Ljava/util/Set;Ljava/util/List;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBridgeHosts ()Ljava/util/Set;
+	public final fun getBridgeName ()Ljava/lang/String;
+	public final fun getDomStorageEnabled ()Z
+	public final fun getHandlers ()Ljava/util/List;
+	public final fun getJavaScriptEnabled ()Z
+	public final fun getListener ()Lcom/lokalapps/sdk/payment/webview/WebViewListener;
+	public final fun getUserScripts ()Ljava/util/List;
+}
+
+public final class com/lokalapps/sdk/payment/webview/WebViewConfigKt {
+	public static final fun trustedWebHostOf (Ljava/lang/String;)Lcom/lokalapps/sdk/payment/webview/TrustedWebHost;
+}
+
+public abstract interface class com/lokalapps/sdk/payment/webview/WebViewListener {
+	public abstract fun onClosed ()V
+	public abstract fun onError (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun onNavigation (Ljava/lang/String;)Z
+	public abstract fun onPageFinished (Ljava/lang/String;)V
+	public abstract fun onPageStarted (Ljava/lang/String;)V
+}
+
+public final class com/lokalapps/sdk/payment/webview/WebViewListener$DefaultImpls {
+	public static fun onClosed (Lcom/lokalapps/sdk/payment/webview/WebViewListener;)V
+	public static fun onError (Lcom/lokalapps/sdk/payment/webview/WebViewListener;Ljava/lang/String;Ljava/lang/String;)V
+	public static fun onNavigation (Lcom/lokalapps/sdk/payment/webview/WebViewListener;Ljava/lang/String;)Z
+	public static fun onPageFinished (Lcom/lokalapps/sdk/payment/webview/WebViewListener;Ljava/lang/String;)V
+	public static fun onPageStarted (Lcom/lokalapps/sdk/payment/webview/WebViewListener;Ljava/lang/String;)V
+}
+
+public abstract interface class com/lokalapps/sdk/payment/webview/WebViewRequest {
+}
+
+public final class com/lokalapps/sdk/payment/webview/WebViewRequest$Url : com/lokalapps/sdk/payment/webview/WebViewRequest {
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lcom/lokalapps/sdk/payment/webview/WebViewRequest$Url;
+	public static synthetic fun copy$default (Lcom/lokalapps/sdk/payment/webview/WebViewRequest$Url;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/lokalapps/sdk/payment/webview/WebViewRequest$Url;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/lokalapps/sdk/payment/webview/WebViewSession {
+	public abstract fun close ()V
+	public abstract fun evaluateJavascript (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public abstract fun load (Lcom/lokalapps/sdk/payment/webview/WebViewRequest;)V
+}
+
+public final class com/lokalapps/sdk/payment/webview/WebViewSession$DefaultImpls {
+	public static synthetic fun evaluateJavascript$default (Lcom/lokalapps/sdk/payment/webview/WebViewSession;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+

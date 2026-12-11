@@ -1,0 +1,27 @@
+{
+  "name": "lokal-payment-expo-consumer",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "prebuild": "expo prebuild",
+    "test:sdk": "npm --prefix ../lokal-payment-expo-sdk test"
+  },
+  "dependencies": {
+    "@lokal-dev/react-native-core": "1.0.0-rc.4",
+    "@lokal-dev/react-native-payment": "0.1.0-alpha.5",
+    "@react-navigation/native": "^7.4.1",
+    "@react-navigation/native-stack": "^7.19.2",
+    "expo": "~57.0.14",
+    "expo-clipboard": "~57.0.2",
+    "react": "19.2.3",
+    "react-native": "0.86.2",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.4"
+  }
+}

@@ -1,0 +1,95 @@
+[versions]
+# Lokal Core SDK: shared runtime (logging, HostApp, images, test kit) and the producer/host
+# Gradle tooling. Pinned here; consumers receive the host tooling transitively through this
+# SDK's plugins.
+lokal-core-sdk = "1.0.0-rc.4"
+agp = "9.2.1"
+# Producer toolchain: must support this repo's Gradle 9.6.1, AGP 9.2.1, and
+# current Xcode. This is intentionally separate from published-kotlin-baseline below.
+kotlin = "2.4.10"
+# Oldest Kotlin language/API level supported by the published runtime modules.
+# Expo SDK 57 / React Native 0.86.x currently resolves Kotlin 2.1.20.
+published-kotlin-baseline = "2.1.20"
+# 36 is the floor Core's published Android artifacts (core-runtime-android & co.) require of
+# anything compiling against them (AAR metadata check).
+android-compileSdk = "36"
+android-minSdk = "24"
+
+kotlinx-coroutines = "1.11.0"
+# 1.10.0+ is published with Kotlin metadata 2.3, which Expo/RN's Kotlin 2.1.20
+# compiler cannot consume. Keep this at the newest release with metadata 2.2.
+kotlinx-serialization-json = "1.9.0"
+razorpay-checkout = "1.6.41"
+razorpay-customui = "3.9.22"
+juspay-hypersdk = "2.2.8-rc.01"
+# iOS vendor SDK versions — deliberately separate from the Android
+# entries above, since the iOS SDKs track their own release trains (Android
+# juspay-hypersdk is 2.2.8-rc.01 while iOS HyperSDK is 2.2.8; Android
+# razorpay-checkout is 1.6.41 while the iOS razorpay-pod is 1.5.2).
+#
+# iOS HyperSDK (github.com/juspay/hypersdk-ios): tag `2.2.8` maps cleanly
+# to the `2.2.8/HyperSDK.zip` xcframework release — one version drives BOTH the
+# SDK-side cinterop fetch (build.gradle.kts) and the consumer-side
+# `.package(url:, exact:)` pin (juspay host-contributor), so they can't drift.
+# Named `juspay-spm-ios` (not `-hypersdk-ios`) to avoid nesting under the
+# `juspay-hypersdk` leaf, which would turn that accessor into a group and break `.get()`.
+juspay-spm-ios = "2.2.8"
+# github.com/razorpay/razorpay-pod at tag 1.5.2 — the same repo/tag drives both the
+# SDK-side xcframework fetch and the consumer-side SPM `.package(url:, exact:)` pin,
+# so they can't drift. (The repo slug `razorpay-pod` is the vendor's name for its Swift
+# package; nothing here uses CocoaPods.) Named `razorpay-spm-ios` (not `-checkout-ios`) to avoid
+# nesting under the `razorpay-checkout` leaf, which would break `.get()`.
+razorpay-spm-ios = "1.5.2"
+androidx-fragment = "1.8.5"
+androidx-startup = "1.2.0"
+androidx-core = "1.15.0"
+androidx-activity = "1.8.1"
+androidx-webkit = "1.16.0"
+material = "1.12.0"
+
+[libraries]
+# Lokal Core SDK tooling. producer-tools goes on the root buildscript classpath (vendor
+# XCFramework fetches); the SPI/plugin artifacts are what the Payment host adapters build on.
+lokal-sdk-producer-tools = { module = "com.lokalapps.sdk.core:producer-tools", version.ref = "lokal-core-sdk" }
+lokal-sdk-settings-spi = { module = "com.lokalapps.sdk.core:settings-spi", version.ref = "lokal-core-sdk" }
+lokal-sdk-host-spi = { module = "com.lokalapps.sdk.core:host-spi", version.ref = "lokal-core-sdk" }
+lokal-sdk-host-android-spi = { module = "com.lokalapps.sdk.core:host-android-spi", version.ref = "lokal-core-sdk" }
+lokal-core-test-kit = { module = "com.lokalapps.sdk.core:core-test-kit", version.ref = "lokal-core-sdk" }
+kotlinx-coroutines-core ={ module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+razorpay-checkout = { module = "com.razorpay:checkout", version.ref = "razorpay-checkout" }
+# Separate Maven artifact from razorpay-checkout — this is where the
+# Razorpay class (submit()/setWebView(), used by the UPI Intent flow) lives.
+# Not needed by :razorpay-checkout at all.
+razorpay-customui = { module = "com.razorpay:customui", version.ref = "razorpay-customui" }
+# Plain public Maven artifacts from maven.juspay.in — :juspay uses these as
+# compileOnly; the host supplies the real runtime jars + merchant assets by
+# applying hypersdk.plugin.
+juspay-hypersdk = { module = "in.juspay:hypersdk", version.ref = "juspay-hypersdk" }
+juspay-hyperinteg = { module = "in.juspay:hyperinteg", version.ref = "juspay-hypersdk" }
+androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "androidx-fragment" }
+# Single-ContentProvider auto-init: each gateway module registers an Initializer
+# via manifest <meta-data> keyed by class name, so no module needs its own
+# provider authority. Android-only, lives in androidMain.
+androidx-startup = { module = "androidx.startup:startup-runtime", version.ref = "androidx-startup" }
+# Android-only (androidMain) — used by :webview for window-insets / edge-to-edge
+# handling (ViewCompat/WindowCompat/WindowInsetsCompat), version-robust down to
+# minSdk 24. Views, not Compose.
+androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
+androidx-activity = { module = "androidx.activity:activity", version.ref = "androidx-activity" }
+androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "androidx-webkit" }
+# Android-only (androidMain) — used by :upi-intent for the UPI app chooser's
+# draggable BottomSheetDialog. No Compose; a plain Views/Material component.
+material = { module = "com.google.android.material:material", version.ref = "material" }
+
+[plugins]
+# Applied once at the root. Every KMP module then gets core-runtime as a commonMain API
+# dependency, the logging compiler plugin, generated SdkInfo, ABI validation and the
+# test-suite guard automatically.
+lokal-producer = { id = "com.lokalapps.sdk.core.producer", version.ref = "lokal-core-sdk" }
+android-kotlin-multiplatform-library ={ id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

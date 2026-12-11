@@ -1,0 +1,40 @@
+# Dependencies
+**/node_modules/
+
+# Gradle and Kotlin
+.gradle/
+**/.gradle/
+**/build/
+**/local.properties
+**/*.hprof
+
+
+# Expo and Metro state
+**/.expo/
+**/.expo-shared/
+.metro-health-check*
+
+# iOS generated dependencies and local Xcode state
+**/ios/Pods/
+**/ios/build/
+**/DerivedData/
+**/*.xcworkspace/xcuserdata/
+**/*.xcodeproj/xcuserdata/
+**/*.xcuserstate
+**/.xcode.env.local
+
+# Test and tooling output
+**/coverage/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editors and operating systems
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+

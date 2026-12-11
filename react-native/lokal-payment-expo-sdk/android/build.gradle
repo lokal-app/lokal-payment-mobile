@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+expoModule {
+  canBePublished false
+}
+
+// No Java or Kotlin JVM target here. This module inlines Expo's module DSL (ModuleDefinition, OnCreate, ...), so it
+// can't target a lower JVM than expo-modules-core, which sets none either: React Native's plugin, or the app, decides
+// for both. A target written here can differ from Expo's, and a lower one fails the build ("Cannot inline bytecode
+// built with JVM target 21 into bytecode that is being built with JVM target 17").
+android {
+  namespace 'com.lokalapps.sdk.payment.reactnative'
+}
+
+dependencies {
+  // The app's Kotlin project (Payment and this package's bridges included, by its config plugin) and Core's helpers.
+  implementation project(':lokal-dev-react-native-core')
+}

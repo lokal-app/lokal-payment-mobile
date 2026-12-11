@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "RN Lokal Payment",
+    "slug": "lokal-react-native-payment",
+    "version": "0.1.0",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.lokalapps.sdk.payment.reactnative.expo"
+    },
+    "android": {
+      "package": "com.lokalapps.sdk.payment.reactnative.expo"
+    },
+    "plugins": [
+      [
+        "@lokal-dev/react-native-core",
+        {
+          "useMavenLocal": true
+        }
+      ],
+      [
+        "@lokal-dev/react-native-payment",
+        {
+          "gateways": [
+            "razorpay_checkout",
+            "razorpay_custom_ui",
+            "upi_intent",
+            "juspay",
+            "web_checkout",
+            "native_iap"
+          ],
+          "storeKitConfiguration": "./Products.storekit"
+        }
+      ]
+    ]
+  }
+}

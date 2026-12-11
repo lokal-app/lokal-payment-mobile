@@ -1,0 +1,15 @@
+public final class com/lokalapps/sdk/payment/metadata/m_gateways/m_razorpay_2dcustomui/PaymentGatewaysRazorpayCustomuiSdkInfo {
+	public static final field INSTANCE Lcom/lokalapps/sdk/payment/metadata/m_gateways/m_razorpay_2dcustomui/PaymentGatewaysRazorpayCustomuiSdkInfo;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getIdentity ()Lcom/lokalapps/sdk/core/identity/SdkIdentity;
+	public final fun getModule ()Ljava/lang/String;
+	public final fun getNickname ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+}
+
+public final class com/lokalapps/sdk/payment/razorpay/RazorpayCustomUiInitializer : com/lokalapps/sdk/core/app/SdkInitializer {
+	public fun <init> ()V
+	public fun dependencies ()Ljava/util/List;
+	public synthetic fun start (Landroid/content/Context;)Ljava/lang/Object;
+}
+
