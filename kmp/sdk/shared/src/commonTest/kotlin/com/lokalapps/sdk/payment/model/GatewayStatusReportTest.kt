@@ -30,7 +30,7 @@ class GatewayStatusReportTest {
         val json = report(available = listOf(AvailableGateway(PaymentGateway.JUSPAY, metadata))).toJson()
 
         val entry = json.parsed()["available"]!!.jsonArray.single().jsonObject
-        assertEquals("juspay", entry["gateway"]!!.jsonPrimitive.content)
+        assertEquals("juspay", entry["gateway_checkout"]!!.jsonPrimitive.content)
     }
 
     @Test

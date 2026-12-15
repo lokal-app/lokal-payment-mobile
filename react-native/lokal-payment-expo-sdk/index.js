@@ -74,11 +74,11 @@ const GatewayStatusReport = {
     return {
       payment_sdk_version: report.paymentSdkVersion,
       available: report.available.map((entry) => ({
-        gateway: entry.gateway,
+        gateway_checkout: entry.gateway,
         metadata: gatewayMetadataJson(entry.metadata),
       })),
       unavailable: report.unavailable.map((entry) => ({
-        gateway: entry.gateway,
+        gateway_checkout: entry.gateway,
         reason_code: entry.reasonCode,
         reason_message: entry.reasonMessage,
         metadata: gatewayMetadataJson(entry.metadata),

@@ -6,7 +6,7 @@ payment const LokalPayment
 payment const UpiApp
 payment field AvailableGateway.gateway: PaymentGateway
 payment field AvailableGateway.metadata: GatewayMetadata
-payment field AvailableGatewayJson.gateway: PaymentGateway
+payment field AvailableGatewayJson.gateway_checkout: PaymentGateway
 payment field AvailableGatewayJson.metadata: GatewayMetadataJson
 payment field GatewayMetadata.extras: Record<string, string>
 payment field GatewayMetadata.moduleVersion: string
@@ -44,7 +44,7 @@ payment field UnavailableGateway.gateway: PaymentGateway
 payment field UnavailableGateway.metadata: GatewayMetadata
 payment field UnavailableGateway.reasonCode: string
 payment field UnavailableGateway.reasonMessage: string
-payment field UnavailableGatewayJson.gateway: PaymentGateway
+payment field UnavailableGatewayJson.gateway_checkout: PaymentGateway
 payment field UnavailableGatewayJson.metadata: GatewayMetadataJson
 payment field UnavailableGatewayJson.reason_code: string
 payment field UnavailableGatewayJson.reason_message: string

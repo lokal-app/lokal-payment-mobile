@@ -30,6 +30,7 @@ The `0.1.0-alpha` versions had other names and were not public. An app on one ch
 - **Juspay needs the app's own client id** (`juspayClientId`, or `juspay.clientId` in the React Native plugin's options). An app that lists Juspay among its gateways gives one, and the build stops if it's missing. An app that doesn't list Juspay needs none.
 - **`LokalPayment.addListener` takes the callback alone,** in the React Native package: `addListener(listener)`. It took the event's name first.
 - **A UPI app's label is `display_name`** in an entry of the UPI intent gateway's `allowed_apps`, as it is in what `installedUpiApps()` gives. It was `name`. The chooser shows that label when the backend sends one.
+- **A gateway's name is `gateway_checkout`** in an entry of the status report's JSON (`toJson()`), under `available` and `unavailable`, as it is in the payment order and in a result's `resultBody`. It was `gateway`.
 - **An invalid order is rejected with the code `invalid_payment_order`** on iOS too, as on Android.
 - **Every payment ends with a result.** A gateway that goes silent times out, and Juspay's teardown is reported.
 - **What only Payment's own gateway modules use isn't public API any more,** and can change in any release: what `@PaymentModuleApi` marks (`PaymentGatewayHandler`, `LokalPaymentSdk.register`, `GatewayReadiness`, `GatewayCapability`, `lenientJson`, and the `webview` module's sessions, requests and JS bridge). An app that used any of it no longer compiles.

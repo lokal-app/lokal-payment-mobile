@@ -29,7 +29,7 @@ data class GatewayMetadata(
 /** One entry of [GatewayStatusReport.available]. */
 @Serializable
 data class AvailableGateway(
-    val gateway: PaymentGateway,
+    @SerialName("gateway_checkout") val gateway: PaymentGateway,
     val metadata: GatewayMetadata,
 )
 
@@ -46,7 +46,7 @@ data class AvailableGateway(
  */
 @Serializable
 data class UnavailableGateway(
-    val gateway: PaymentGateway,
+    @SerialName("gateway_checkout") val gateway: PaymentGateway,
     @SerialName("reason_code") val reasonCode: String,
     @SerialName("reason_message") val reasonMessage: String,
     val metadata: GatewayMetadata,
@@ -69,7 +69,7 @@ data class GatewayStatusReport(
     /**
      * The whole report, every gateway with its metadata and (for unavailable
      * ones) the reason, as JSON text with the backend's keys (`payment_sdk_version`,
-     * `reason_code`, ...): to send to the backend, or to log. [PaymentGateway]
+     * `gateway_checkout`, `reason_code`, ...): to send to the backend, or to log. [PaymentGateway]
      * values encode as their [PaymentGateway.code] (e.g. `"juspay"`). The React
      * Native package's `GatewayStatusReport.toJson(report)` gives the same keys.
      */

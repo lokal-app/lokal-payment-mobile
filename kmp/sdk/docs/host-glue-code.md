@@ -252,10 +252,10 @@ A gateway whose module isn't in the build is in neither list. Offer a payment op
 {
   "payment_sdk_version": "1.0.0",
   "available": [
-    { "gateway": "upi_intent", "metadata": { "module_version": "1.0.0", "vendor_sdk_version": "none" } }
+    { "gateway_checkout": "upi_intent", "metadata": { "module_version": "1.0.0", "vendor_sdk_version": "none" } }
   ],
   "unavailable": [
-    { "gateway": "native_iap", "reason_code": "unsupported_platform", "reason_message": "In-app purchase isn't supported on Android.",
+    { "gateway_checkout": "native_iap", "reason_code": "unsupported_platform", "reason_message": "In-app purchase isn't supported on Android.",
       "metadata": { "module_version": "1.0.0", "vendor_sdk_version": "unsupported" } }
   ]
 }
