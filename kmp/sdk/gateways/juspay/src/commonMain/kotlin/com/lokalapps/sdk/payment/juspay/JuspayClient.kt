@@ -37,6 +37,12 @@ internal interface JuspayResultListener {
 internal interface JuspayClient {
     val isInitialised: Boolean
 
+    /**
+     * True from the moment an initiate fails, by HyperSDK's own `initiate_result` or by going
+     * silent for [INITIATE_TIMEOUT], until a later one succeeds. Read from any thread.
+     */
+    val initiateFailed: Boolean
+
     /** Idempotent; safe to call again on resume. */
     fun initiate(initPayload: JsonObject)
 

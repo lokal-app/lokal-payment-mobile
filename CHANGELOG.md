@@ -13,6 +13,7 @@ Versions follow [Semantic Versioning](https://semver.org). Within a major versio
 - Gateways, each a module an app includes or leaves out: Razorpay Checkout, Razorpay Custom UI, UPI intent, Juspay, web checkout, and in-app purchase on iOS.
 - `gatewayStatus()` says which gateways the app's build has and which it can't use, with the reason. `installedUpiApps()` lists the UPI apps on the device.
 - What goes to the backend has the same keys from Kotlin and from React Native: a result's `resultBody`, the status report (`toJson()` in Kotlin, `GatewayStatusReport.toJson(report)` in the React Native package) and the UPI apps (`toJsonArray`).
+- A Juspay that can't start with its init payload is reported: `gatewayStatus()` lists it as unavailable with `juspay_initiate_failed`, and a payment fails at once with that code. Juspay giving no answer for 30 seconds counts as that, so a payment no longer waits on it.
 - For Kotlin Multiplatform apps on Android and iOS, and for Expo apps through the React Native package.
 - Built on Lokal Core 1.0: Payment logs through Core's logger and reads the current screen from it, so an app sets those up once for every Lokal SDK.
 
@@ -30,6 +31,7 @@ The `0.1.0-alpha` versions had other names and were not public. An app on one ch
 - **Juspay needs the app's own client id** (`juspayClientId`, or `juspay.clientId` in the React Native plugin's options). An app that lists Juspay among its gateways gives one, and the build stops if it's missing. An app that doesn't list Juspay needs none.
 - **`LokalPayment.addListener` takes the callback alone,** in the React Native package: `addListener(listener)`. It took the event's name first.
 - **A UPI app's label is `display_name`** in an entry of the UPI intent gateway's `allowed_apps`, as it is in what `installedUpiApps()` gives. It was `name`. The chooser shows that label when the backend sends one.
+- **A gateway's name is `gateway_checkout`** in an entry of the status report's JSON (`toJson()`), under `available` and `unavailable`, as it is in the payment order and in a result's `resultBody`. It was `gateway`.
 - **An invalid order is rejected with the code `invalid_payment_order`** on iOS too, as on Android.
 - **Every payment ends with a result.** A gateway that goes silent times out, and Juspay's teardown is reported.
 - **What only Payment's own gateway modules use isn't public API any more,** and can change in any release: what `@PaymentModuleApi` marks (`PaymentGatewayHandler`, `LokalPaymentSdk.register`, `GatewayReadiness`, `GatewayCapability`, `lenientJson`, and the `webview` module's sessions, requests and JS bridge). An app that used any of it no longer compiles.

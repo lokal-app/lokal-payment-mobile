@@ -84,12 +84,12 @@ export type GatewayMetadataJson = {
 };
 
 export type AvailableGatewayJson = {
-  gateway: PaymentGateway;
+  gateway_checkout: PaymentGateway;
   metadata: GatewayMetadataJson;
 };
 
 export type UnavailableGatewayJson = {
-  gateway: PaymentGateway;
+  gateway_checkout: PaymentGateway;
   reason_code: string;
   reason_message: string;
   metadata: GatewayMetadataJson;

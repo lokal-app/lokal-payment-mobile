@@ -21,6 +21,11 @@ import platform.Foundation.dataWithContentsOfFile
 import platform.UIKit.UIActivityIndicatorView
 import platform.UIKit.UIActivityIndicatorViewStyleLarge
 import platform.UIKit.UIViewController
+import platform.darwin.DISPATCH_TIME_NOW
+import platform.darwin.dispatch_after
+import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_time
+import kotlin.concurrent.Volatile
 
 @OptIn(ExperimentalForeignApi::class)
 internal actual fun createJuspayClient(tenantId: String): JuspayClient = IOSJuspayClient(tenantId)
@@ -61,9 +66,21 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
         const val TAG = "IOSJuspayClient"
     }
 
-    private val services = HyperServices(tenantId = tenantId, clientId = resolveClientId())
+    private val clientId = resolveClientId()
+
+    /** Replaced after a failed initiate: see [replaceFailedEngine]. Main thread only. */
+    private var services = HyperServices(tenantId = tenantId, clientId = clientId)
 
     private var initiating = false
+
+    /**
+     * Counts initiates, so a timeout only ends the initiate that armed it, and an event from an
+     * engine that has since been replaced is dropped. Main thread only.
+     */
+    private var initiateAttempt = 0
+
+    @Volatile override var initiateFailed = false
+        private set
     private var cachedInitPayload: JsonObject? = null
     private var pendingProcess: JsonObject? = null
     private var listener: JuspayResultListener? = null
@@ -102,7 +119,12 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
     }
 
     private fun startInitiate(initPayload: JsonObject, showLoader: Boolean) {
-        if (services.isInitialised() || initiating) return
+        if (services.isInitialised()) {
+            // A usable HyperSDK is what readiness is about, whatever an earlier initiate recorded.
+            initiateFailed = false
+            return
+        }
+        if (initiating) return
         val viewController = HostApp.topViewController()
         if (viewController == null) {
             Log.w { "[$TAG] initiate failed: no topmost view controller available" }
@@ -114,9 +136,75 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
             return
         }
         initiating = true
+        val attempt = ++initiateAttempt
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, INITIATE_TIMEOUT.inWholeNanoseconds), dispatch_get_main_queue()) {
+            if (initiating && attempt == initiateAttempt) onInitiateTimedOut()
+        }
         Log.d { "[$TAG] initiating HyperSDK, showLoader=$showLoader" }
         if (showLoader) showLoader(viewController)
-        services.initiate(viewController, initPayload.toPlainMap()) { data -> onEvent(data) }
+        services.initiate(viewController, initPayload.toPlainMap()) { data ->
+            if (attempt == initiateAttempt) onEvent(data)
+        }
+    }
+
+    private fun onInitiateTimedOut() {
+        Log.w { "[$TAG] no INITIATE_RESULT after $INITIATE_TIMEOUT, initialised=${services.isInitialised()}" }
+        Log.unexpected(
+            "initiate_timed_out",
+            keys = mapOf("gateway" to "juspay", "operation" to "startInitiate", "error_code" to "initiate_timed_out"),
+        ) { "[$TAG] HyperSDK sent no INITIATE_RESULT within $INITIATE_TIMEOUT" }
+        onInitiateEnded(timedOut = true)
+    }
+
+    /**
+     * The one end of an initiate, by INITIATE_RESULT or by its timeout: records whether HyperSDK
+     * is usable, and starts or fails the payment queued behind it. A timeout is a failure
+     * whatever the engine's own flag says by then: the wait is what a host was promised. Main
+     * thread only.
+     */
+    private fun onInitiateEnded(timedOut: Boolean = false) {
+        initiating = false
+        val initialised = !timedOut && services.isInitialised()
+        initiateFailed = !initialised
+        val pending = pendingProcess
+        pendingProcess = null
+        if (!initialised) replaceFailedEngine()
+        if (pending == null) {
+            // The timeout has reported itself; a failed INITIATE_RESULT with no payment waiting
+            // would otherwise leave no trace but a debug line.
+            if (!initialised && !timedOut) {
+                Log.w { "[$TAG] initiate failed, no process payload queued" }
+                Log.unexpected(
+                    "initiate_failed",
+                    keys = mapOf("gateway" to "juspay", "operation" to "onInitiateEnded", "error_code" to "initiate_failed"),
+                ) { "[$TAG] initiate failed, no process payload queued" }
+            }
+            return
+        }
+        if (initialised) {
+            services.process(pending.toPlainMap())
+        } else {
+            Log.w { "[$TAG] initiate failed while a process payload was queued" }
+            Log.unexpected(
+                "initiate_failed",
+                keys = mapOf("gateway" to "juspay", "operation" to "onInitiateEnded", "error_code" to "initiate_failed"),
+            ) { "[$TAG] initiate failed while a process payload was queued" }
+            // The loader a cold-start initiate put up has no hide_loader coming to remove it.
+            hideLoader()
+            listener?.onResult(errorData("initiate_failed"))
+        }
+    }
+
+    /**
+     * Ends the engine a failed initiate leaves behind and makes a new one for the retry. HyperSDK
+     * takes one initiate per instance until it is terminated, and answers another with its error
+     * `JP_017`. Moving [initiateAttempt] on drops whatever the old engine still sends.
+     */
+    private fun replaceFailedEngine() {
+        Log.d { "[$TAG] replacing the engine after a failed initiate" }
+        initiateAttempt++
+        services.terminate()
+        services = HyperServices(tenantId = tenantId, clientId = clientId)
     }
 
     /**
@@ -154,20 +242,8 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
         val event = eventData["event"] as? String
         when (event) {
             JuspayEvents.INITIATE_RESULT -> {
-                initiating = false
-                val initialised = services.isInitialised()
-                Log.d { "[$TAG] INITIATE_RESULT, initialised=$initialised, hasPending=${pendingProcess != null}" }
-                if (initialised) {
-                    pendingProcess?.let { services.process(it.toPlainMap()) }
-                } else if (pendingProcess != null) {
-                    Log.w { "[$TAG] initiate failed while a process payload was queued" }
-                    Log.unexpected(
-                        "initiate_failed",
-                        keys = mapOf("gateway" to "juspay", "operation" to "onEvent:INITIATE_RESULT", "error_code" to "initiate_failed"),
-                    ) { "[$TAG] initiate failed while a process payload was queued" }
-                    listener?.onResult(errorData("initiate_failed"))
-                }
-                pendingProcess = null
+                Log.d { "[$TAG] INITIATE_RESULT, initialised=${services.isInitialised()}, hasPending=${pendingProcess != null}" }
+                onInitiateEnded()
             }
 
             JuspayEvents.HIDE_LOADER -> {

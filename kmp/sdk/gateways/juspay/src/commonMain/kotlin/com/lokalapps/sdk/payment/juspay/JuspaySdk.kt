@@ -33,6 +33,13 @@ object JuspaySdk {
      * [com.lokalapps.sdk.payment.model.GatewayReadiness.NotReady] and a payment fails
      * gracefully with `juspay_not_initialized` rather than crashing.
      *
+     * HyperSDK initiates in the background, and this call returns before it has. When the
+     * initiate fails, or HyperSDK gives no answer for 30 seconds (as it can for a payload it
+     * can't use), `gatewayStatus()` reports Juspay as `NotReady` with `juspay_initiate_failed`,
+     * until a later initiate succeeds. Calling this again starts one. A payment made while the
+     * failure stands fails at once with `juspay_initiate_failed`; one that was already waiting
+     * for the initiate when it failed ends with `initiate_failed`.
+     *
      * No clientId parameter — neither platform actual takes a host-supplied one. Android reads it
      * implicitly from the host's Gradle-plugin-injected config; iOS resolves it itself at runtime
      * from the bundled `LokalJuspayConfig.json` (see `IOSJuspayClient`). [tenantId] defaults to

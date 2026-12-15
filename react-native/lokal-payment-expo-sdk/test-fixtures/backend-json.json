@@ -4,11 +4,11 @@
     "payment_sdk_version": "9.9.9",
     "available": [
       {
-        "gateway": "upi_intent",
+        "gateway_checkout": "upi_intent",
         "metadata": { "module_version": "9.9.9", "vendor_sdk_version": "none" }
       },
       {
-        "gateway": "juspay",
+        "gateway_checkout": "juspay",
         "metadata": {
           "module_version": "9.9.9",
           "vendor_sdk_version": "1.2.3",
@@ -18,7 +18,7 @@
     ],
     "unavailable": [
       {
-        "gateway": "native_iap",
+        "gateway_checkout": "native_iap",
         "reason_code": "unsupported_platform",
         "reason_message": "In-app purchase isn't supported on Android.",
         "metadata": { "module_version": "9.9.9", "vendor_sdk_version": "unsupported" }
