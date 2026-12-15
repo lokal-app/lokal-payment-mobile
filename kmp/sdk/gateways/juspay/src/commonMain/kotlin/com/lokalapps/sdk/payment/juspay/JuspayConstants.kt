@@ -6,8 +6,9 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * How long a client waits for HyperSDK's `initiate_result` before it treats the initiate as
  * failed. HyperSDK can go silent, with no result at all, on an init payload it can't use; without
- * this a payment queued behind that initiate would wait for it for ever. An `initiate_result` that
- * arrives after the wait still counts: a late success makes Juspay ready again.
+ * this a payment queued behind that initiate would wait for it for ever. A failed initiate, by
+ * this wait or by HyperSDK's own result, ends with the engine terminated: HyperSDK takes one
+ * initiate per instance until it is terminated (its error `JP_017`), so the retry needs a new one.
  */
 internal val INITIATE_TIMEOUT: Duration = 30.seconds
 

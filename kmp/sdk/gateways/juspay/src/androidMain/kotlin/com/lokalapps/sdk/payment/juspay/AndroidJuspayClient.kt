@@ -171,15 +171,18 @@ internal class AndroidJuspayClient : JuspayClient {
 
     /**
      * The one end of an initiate, by INITIATE_RESULT or by [initiateTimeout]: records whether
-     * HyperSDK is usable, and starts or fails the payment queued behind it. Main thread only.
+     * HyperSDK is usable, and starts or fails the payment queued behind it. A timeout is a
+     * failure whatever the engine's own flag says by then: that flag can turn true before the
+     * result it belongs to, and the wait is what a host was promised. Main thread only.
      */
     private fun onInitiateEnded(h: HyperServiceHolder?, timedOut: Boolean = false) {
         mainHandler.removeCallbacks(initiateTimeout)
         isInitiating = false
-        val initialised = h?.isInitialised == true
+        val initialised = !timedOut && h?.isInitialised == true
         initiateFailed = !initialised
         val pending = pendingProcess
         pendingProcess = null
+        if (!initialised) terminateFailedEngine()
         if (pending == null) {
             // The timeout has reported itself; a failed INITIATE_RESULT with no payment waiting
             // would otherwise leave no trace but a debug line.
@@ -248,6 +251,18 @@ internal class AndroidJuspayClient : JuspayClient {
                 }
             }
         }
+    }
+
+    /**
+     * Ends the engine a failed initiate leaves behind. HyperSDK takes one initiate per instance
+     * until it is terminated, and answers another with its error `JP_017`, so without this no
+     * retry could work. [boundActivity] stays: the next [getHolder] for that Activity builds a
+     * fresh holder, and the replay on its resume still finds it.
+     */
+    private fun terminateFailedEngine() = synchronized(this) {
+        Log.d { "[$TAG] terminating the engine after a failed initiate" }
+        holder?.terminate()
+        holder = null
     }
 
     /**

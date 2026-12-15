@@ -314,7 +314,7 @@ JuspaySdk.configure(initPayload)
 - **Until `configure` has run,** `gatewayStatus()` lists Juspay as unavailable with `juspay_not_initialized`, and a Juspay payment fails with that code.
 - **Juspay initiates in the background,** and `configure` returns before it has. `gatewayStatus()` lists Juspay as available meanwhile, and a payment started then waits for the initiate.
 - **When the initiate fails,** `gatewayStatus()` lists Juspay as unavailable with `juspay_initiate_failed`, and a Juspay payment fails with that code. Juspay can also give no answer at all, as it does for an init payload it can't use: after 30 seconds of that the initiate counts as failed. A payment that was waiting for it fails with `initiate_failed`.
-- **Calling it again is safe.** It refreshes the payload Juspay holds, and starts a new initiate when the last one failed. On Android one also starts each time the app's screen comes back to the front. Juspay is available again once one succeeds.
+- **Calling it again is safe.** It refreshes the payload Juspay holds, and starts a new initiate when the last one failed. On Android one also starts each time the app's screen comes back to the front. Juspay is available again once one succeeds, which is after `configure` has returned: call `gatewayStatus()` again later to see it.
 - **`JuspaySdk` exists only in a build that includes Juspay.** An app that builds both with and without it keeps this call where the other build doesn't compile it, as the demo does in `composeApp/src/optional/juspay/`.
 
 ## Logs

@@ -66,11 +66,17 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
         const val TAG = "IOSJuspayClient"
     }
 
-    private val services = HyperServices(tenantId = tenantId, clientId = resolveClientId())
+    private val clientId = resolveClientId()
+
+    /** Replaced after a failed initiate: see [replaceFailedEngine]. Main thread only. */
+    private var services = HyperServices(tenantId = tenantId, clientId = clientId)
 
     private var initiating = false
 
-    /** Counts initiates, so a timeout only ends the initiate that armed it. Main thread only. */
+    /**
+     * Counts initiates, so a timeout only ends the initiate that armed it, and an event from an
+     * engine that has since been replaced is dropped. Main thread only.
+     */
     private var initiateAttempt = 0
 
     @Volatile override var initiateFailed = false
@@ -136,16 +142,11 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
         }
         Log.d { "[$TAG] initiating HyperSDK, showLoader=$showLoader" }
         if (showLoader) showLoader(viewController)
-        services.initiate(viewController, initPayload.toPlainMap()) { data -> onEvent(data) }
+        services.initiate(viewController, initPayload.toPlainMap()) { data ->
+            if (attempt == initiateAttempt) onEvent(data)
+        }
     }
 
-    /**
-     * A plain native UIKit view (not SwiftUI — nothing here requires it, and
-     * Kotlin/Native cinterop doesn't bridge SwiftUI cleanly anyway), added
-     * directly onto the topmost view controller's view since HyperSDK's own
-     * UI doesn't appear until it's done initiating. Juspay's own
-     * `hide_loader` event is the signal to remove it.
-     */
     private fun onInitiateTimedOut() {
         Log.w { "[$TAG] no INITIATE_RESULT after $INITIATE_TIMEOUT, initialised=${services.isInitialised()}" }
         Log.unexpected(
@@ -157,14 +158,17 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
 
     /**
      * The one end of an initiate, by INITIATE_RESULT or by its timeout: records whether HyperSDK
-     * is usable, and starts or fails the payment queued behind it. Main thread only.
+     * is usable, and starts or fails the payment queued behind it. A timeout is a failure
+     * whatever the engine's own flag says by then: the wait is what a host was promised. Main
+     * thread only.
      */
     private fun onInitiateEnded(timedOut: Boolean = false) {
         initiating = false
-        val initialised = services.isInitialised()
+        val initialised = !timedOut && services.isInitialised()
         initiateFailed = !initialised
         val pending = pendingProcess
         pendingProcess = null
+        if (!initialised) replaceFailedEngine()
         if (pending == null) {
             // The timeout has reported itself; a failed INITIATE_RESULT with no payment waiting
             // would otherwise leave no trace but a debug line.
@@ -191,6 +195,25 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
         }
     }
 
+    /**
+     * Ends the engine a failed initiate leaves behind and makes a new one for the retry. HyperSDK
+     * takes one initiate per instance until it is terminated, and answers another with its error
+     * `JP_017`. Moving [initiateAttempt] on drops whatever the old engine still sends.
+     */
+    private fun replaceFailedEngine() {
+        Log.d { "[$TAG] replacing the engine after a failed initiate" }
+        initiateAttempt++
+        services.terminate()
+        services = HyperServices(tenantId = tenantId, clientId = clientId)
+    }
+
+    /**
+     * A plain native UIKit view (not SwiftUI — nothing here requires it, and
+     * Kotlin/Native cinterop doesn't bridge SwiftUI cleanly anyway), added
+     * directly onto the topmost view controller's view since HyperSDK's own
+     * UI doesn't appear until it's done initiating. Juspay's own
+     * `hide_loader` event is the signal to remove it.
+     */
     private fun showLoader(viewController: UIViewController) {
         val view = viewController.view
         val indicator = UIActivityIndicatorView(activityIndicatorStyle = UIActivityIndicatorViewStyleLarge)
