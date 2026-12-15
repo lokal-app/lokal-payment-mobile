@@ -80,6 +80,8 @@ internal class AndroidJuspayClient : JuspayClient {
     @Volatile private var cachedInitPayload: JsonObject? = null
     @Volatile private var pendingProcess: JsonObject? = null
     @Volatile private var isInitiating = false
+    @Volatile override var initiateFailed = false
+        private set
     private var listener: JuspayResultListener? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -137,6 +139,7 @@ internal class AndroidJuspayClient : JuspayClient {
                     holder = null
                     boundActivity = null
                     isInitiating = false
+                    mainHandler.removeCallbacks(initiateTimeout)
                     pendingProcess = null
                     inFlight
                 }
@@ -154,6 +157,53 @@ internal class AndroidJuspayClient : JuspayClient {
 
     override val isInitialised: Boolean get() = holder?.isInitialised == true
 
+    /** Posted by [doInitiate], removed by INITIATE_RESULT: runs only when HyperSDK stays silent. */
+    private val initiateTimeout = Runnable {
+        if (!isInitiating) return@Runnable
+        val h = holder
+        Log.w { "[$TAG] no INITIATE_RESULT after $INITIATE_TIMEOUT, holderInitialised=${h?.isInitialised}" }
+        Log.unexpected(
+            "initiate_timed_out",
+            keys = mapOf("gateway" to "juspay", "operation" to "doInitiate", "error_code" to "initiate_timed_out"),
+        ) { "[$TAG] HyperSDK sent no INITIATE_RESULT within $INITIATE_TIMEOUT" }
+        onInitiateEnded(h, timedOut = true)
+    }
+
+    /**
+     * The one end of an initiate, by INITIATE_RESULT or by [initiateTimeout]: records whether
+     * HyperSDK is usable, and starts or fails the payment queued behind it. Main thread only.
+     */
+    private fun onInitiateEnded(h: HyperServiceHolder?, timedOut: Boolean = false) {
+        mainHandler.removeCallbacks(initiateTimeout)
+        isInitiating = false
+        val initialised = h?.isInitialised == true
+        initiateFailed = !initialised
+        val pending = pendingProcess
+        pendingProcess = null
+        if (pending == null) {
+            // The timeout has reported itself; a failed INITIATE_RESULT with no payment waiting
+            // would otherwise leave no trace but a debug line.
+            if (!initialised && !timedOut) {
+                Log.w { "[$TAG] initiate failed, no process payload queued" }
+                Log.unexpected(
+                    "initiate_failed",
+                    keys = mapOf("gateway" to "juspay", "operation" to "onInitiateEnded", "error_code" to "initiate_failed"),
+                ) { "[$TAG] initiate failed, no process payload queued" }
+            }
+            return
+        }
+        if (h != null && initialised) {
+            startProcess(h, pending)
+        } else {
+            Log.w { "[$TAG] initiate failed while a process payload was queued" }
+            Log.unexpected(
+                "initiate_failed",
+                keys = mapOf("gateway" to "juspay", "operation" to "onInitiateEnded", "error_code" to "initiate_failed"),
+            ) { "[$TAG] initiate failed while a process payload was queued" }
+            listener?.onResult(errorData("initiate_failed"))
+        }
+    }
+
     private val callback = object : HyperPaymentsCallbackAdapter() {
         override fun onEvent(json: JSONObject, responseHandler: JuspayResponseHandler?) {
             // HyperSDK normally calls back on the UI thread, but keep the
@@ -169,21 +219,11 @@ internal class AndroidJuspayClient : JuspayClient {
         private fun handleEventOnMain(json: JSONObject) {
             when (val event = json.optString("event")) {
                 JuspayEvents.INITIATE_RESULT -> {
-                    isInitiating = false
-                    val pending = pendingProcess
-                    val h = getHolder()
-                    Log.d { "[$TAG] INITIATE_RESULT, holderInitialised=${h?.isInitialised}, hasPending=${pending != null}" }
-                    if (h?.isInitialised == true && pending != null) {
-                        startProcess(h, pending)
-                    } else if (pending != null) {
-                        Log.w { "[$TAG] initiate failed while a process payload was queued" }
-                        Log.unexpected(
-                            "initiate_failed",
-                            keys = mapOf("gateway" to "juspay", "operation" to "onEvent:INITIATE_RESULT", "error_code" to "initiate_failed"),
-                        ) { "[$TAG] initiate failed while a process payload was queued" }
-                        listener?.onResult(errorData("initiate_failed"))
-                    }
-                    pendingProcess = null
+                    // With no FragmentActivity on screen right now there is no current holder, but
+                    // the one that initiated still says whether the engine came up.
+                    val h = getHolder() ?: holder
+                    Log.d { "[$TAG] INITIATE_RESULT, holderInitialised=${h?.isInitialised}, hasPending=${pendingProcess != null}" }
+                    onInitiateEnded(h)
                 }
 
                 JuspayEvents.PROCESS_RESULT -> {
@@ -253,8 +293,15 @@ internal class AndroidJuspayClient : JuspayClient {
             ) { "[$TAG] doInitiate() skipped: no FragmentActivity available" }
             return
         }
-        if (h.isInitialised || isInitiating) return
+        if (h.isInitialised) {
+            // A usable engine is what readiness is about, whatever an earlier initiate recorded.
+            initiateFailed = false
+            return
+        }
+        if (isInitiating) return
         isInitiating = true
+        mainHandler.removeCallbacks(initiateTimeout)
+        mainHandler.postDelayed(initiateTimeout, INITIATE_TIMEOUT.inWholeMilliseconds)
         Log.d { "[$TAG] initiating HyperSDK" }
         h.initiate(initPayload.toOrgJson())
     }

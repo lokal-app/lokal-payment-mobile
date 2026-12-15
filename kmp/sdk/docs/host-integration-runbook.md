@@ -202,7 +202,7 @@ Follow [`host-glue-code.md`](host-glue-code.md): start one collector of `LokalPa
    ```
 
 2. iOS builds: the app builds and runs from Xcode, on a device or on a simulator on an Apple Silicon Mac.
-3. On each platform, `LokalPaymentSdk.gatewayStatus()` lists every gateway from step 4. Those the platform supports are under `available`. Razorpay Custom UI on iOS and in-app purchase on Android are under `unavailable`, with the reason code `unsupported_platform`. Juspay is under `unavailable` with `juspay_not_initialized` until `JuspaySdk.configure` has run.
+3. On each platform, `LokalPaymentSdk.gatewayStatus()` lists every gateway from step 4. Those the platform supports are under `available`. Razorpay Custom UI on iOS and in-app purchase on Android are under `unavailable`, with the reason code `unsupported_platform`. Juspay is under `unavailable` with `juspay_not_initialized` until `JuspaySdk.configure` has run, and with `juspay_initiate_failed` when it couldn't start with the init payload it was given.
 4. One payment runs end to end for at least one gateway, with an order from the app's backend, and its result arrives on `paymentEvents`.
 
 If a step fails, [the guide's table](integrating-the-sdk.md#when-the-build-fails) lists the messages and what each means.

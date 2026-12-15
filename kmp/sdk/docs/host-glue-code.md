@@ -192,6 +192,8 @@ Show failures from `code` and `message`, not by reading `gatewayData`: its shape
 | `unsupported_platform` | The gateway is in the build but doesn't work on this platform: Razorpay Custom UI on iOS, in-app purchase on Android. |
 | `bad_gateway_config` | `gateway_checkout_config` isn't what the gateway expects. |
 | `juspay_not_initialized` | A Juspay payment before `JuspaySdk.configure` was called. |
+| `juspay_initiate_failed` | A Juspay payment while Juspay's last initiate stands failed: it couldn't start with the init payload it was given. |
+| `initiate_failed` | A Juspay payment that was waiting for an initiate, which then failed. |
 | `juspay_activity_unavailable` | Android: no `FragmentActivity` on screen for Juspay. |
 | `payment_flow_failed` | The gateway's code threw. |
 | `gateway_flow_completed_without_result` | The gateway ended without reporting a result. |
@@ -310,7 +312,9 @@ JuspaySdk.configure(initPayload)
 - **The app passes no client id.** It comes from the build's `juspayClientId` property ([the guide](integrating-the-sdk.md#juspay)).
 - **`tenantId` is a second, optional parameter.** It defaults to `juspayindia`, and only the first call's value is used.
 - **Until `configure` has run,** `gatewayStatus()` lists Juspay as unavailable with `juspay_not_initialized`, and a Juspay payment fails with that code.
-- **Calling it again is safe.** It refreshes the payload Juspay holds.
+- **Juspay initiates in the background,** and `configure` returns before it has. `gatewayStatus()` lists Juspay as available meanwhile, and a payment started then waits for the initiate.
+- **When the initiate fails,** `gatewayStatus()` lists Juspay as unavailable with `juspay_initiate_failed`, and a Juspay payment fails with that code. Juspay can also give no answer at all, as it does for an init payload it can't use: after 30 seconds of that the initiate counts as failed. A payment that was waiting for it fails with `initiate_failed`.
+- **Calling it again is safe.** It refreshes the payload Juspay holds, and starts a new initiate when the last one failed. On Android one also starts each time the app's screen comes back to the front. Juspay is available again once one succeeds.
 - **`JuspaySdk` exists only in a build that includes Juspay.** An app that builds both with and without it keeps this call where the other build doesn't compile it, as the demo does in `composeApp/src/optional/juspay/`.
 
 ## Logs

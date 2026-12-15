@@ -18,6 +18,22 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 internal const val NOT_INITIALIZED_CODE = "juspay_not_initialized"
 internal const val NOT_INITIALIZED_MESSAGE = "JuspaySdk.configure() was never called."
 
+/** Stable, machine-checkable code for a Juspay whose last initiate failed. */
+internal const val INITIATE_FAILED_CODE = "juspay_initiate_failed"
+internal const val INITIATE_FAILED_MESSAGE =
+    "HyperSDK could not initiate with the init payload JuspaySdk.configure() was given."
+
+/**
+ * Juspay's readiness from its [client]: not ready before [JuspaySdk.configure] (no client yet), and
+ * not ready while its last initiate stands failed. An initiate still in flight counts as ready: a
+ * payment started then is queued behind it, and ends with it or with [INITIATE_TIMEOUT].
+ */
+internal fun juspayReadiness(client: JuspayClient?): GatewayReadiness = when {
+    client == null -> GatewayReadiness.NotReady(NOT_INITIALIZED_CODE, NOT_INITIALIZED_MESSAGE)
+    client.initiateFailed -> GatewayReadiness.NotReady(INITIATE_FAILED_CODE, INITIATE_FAILED_MESSAGE)
+    else -> GatewayReadiness.Ready
+}
+
 /**
  * Singleton handler for [PaymentGateway.JUSPAY] — registers itself with
  * [LokalPaymentSdk] in its `init` block at process start, same as the
@@ -64,12 +80,7 @@ internal object JuspayGatewayHandler : TypedPaymentGatewayHandler<JuspayConfig> 
         LokalPaymentSdk.register(this)
     }
 
-    override fun readiness(): GatewayReadiness =
-        if (client.load() == null) {
-            GatewayReadiness.NotReady(NOT_INITIALIZED_CODE, NOT_INITIALIZED_MESSAGE)
-        } else {
-            GatewayReadiness.Ready
-        }
+    override fun readiness(): GatewayReadiness = juspayReadiness(client.load())
 
     /**
      * Backs [JuspaySdk.configure] — see its kdoc for the host-facing contract. Safe to call again

@@ -78,12 +78,14 @@ A rejected call started nothing, and no event follows it.
 | `pay()` | `invalid_payment_order` | The order is not valid JSON, is not an object, or violates the envelope |
 | `juspayConfigure()` | `gateway_not_included` | `juspay` is not in the app's `gateways` |
 
-Two cases look like they should reject and do not. `pay()` resolves with an operation ID, and one `failure` event follows:
+Some cases look like they should reject and do not. `pay()` resolves with an operation ID, and one `failure` event follows:
 
 | Case | `failure` code |
 |---|---|
 | The order's gateway is not compiled into the app | `unsupported_gateway` (or the gateway's own reason code when it is compiled in but cannot work on this platform) |
 | A Juspay order before `juspayConfigure()` | `juspay_not_initialized` |
+| A Juspay order while Juspay's last initiate stands failed | `juspay_initiate_failed` |
+| A Juspay order that was waiting for an initiate, which then failed | `initiate_failed` |
 
 ## 4. Payment event contract
 

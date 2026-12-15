@@ -225,9 +225,9 @@ Call once, early (for example after login), with the initiate payload from the b
 await LokalPayment.juspayConfigure(initPayload); // tenantId is optional
 ```
 
-Until it has run, `gatewayStatus()` reports Juspay as unavailable and a Juspay `pay()` ends with a `failure` event, code `juspay_not_initialized`. If `juspay` isn't in `gateways`, the call rejects with code `gateway_not_included`.
+Until it has run, `gatewayStatus()` reports Juspay as unavailable and a Juspay `pay()` ends with a `failure` event, code `juspay_not_initialized`. The promise resolves before Juspay has initiated, so it doesn't say the payload worked: when Juspay can't start with it, or gives no answer for 30 seconds, `gatewayStatus()` reports Juspay as unavailable with `juspay_initiate_failed`, and a `pay()` fails with that code, until a later `juspayConfigure()` succeeds. If `juspay` isn't in `gateways`, the call rejects with code `gateway_not_included`.
 
-- Repeat calls are safe but don't restart HyperSDK; they only update the cached payload.
+- Repeat calls are safe. They update the cached payload, and don't restart HyperSDK unless its last initiate failed: then they start a new one.
 - `tenantId` comes from the first call only.
 - The Promise resolving doesn't mean HyperSDK is ready yet. It keeps initiating in the background, and a `pay()` made meanwhile waits for it.
 
