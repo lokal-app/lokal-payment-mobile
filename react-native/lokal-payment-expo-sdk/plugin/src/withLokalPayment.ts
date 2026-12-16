@@ -19,7 +19,7 @@ import {
  * kmp/lokal-sdk.gradle.kts reads the gateways to set Payment's DSL and to pick each optional bridge's variant under
  * kmp/optional-bridges (found through `sdkPackageDir`, which Core gives that file), and Juspay's host contributors
  * read the client id. Payment's Kotlin libraries and its Gradle plugin come from Lokal's Maven repository, at this
- * package's `lokalPaymentSdk.nativeVersion`; the package ships none. Core puts its Android host plugin on the app
+ * package's version; the package ships none. Core puts its Android host plugin on the app
  * module itself, where Juspay's Android wiring runs.
  */
 const withLokalPayment: ConfigPlugin<LokalPaymentPluginProps | void> = (config, props) => {

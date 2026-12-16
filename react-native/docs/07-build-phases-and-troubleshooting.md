@@ -33,7 +33,7 @@ flowchart TD
 - the Expo config plugin;
 - `kmp/lokal-sdk.gradle.kts` and `kmp/optional-bridges/`.
 
-The package ships no Kotlin libraries. The builds take them, and Payment's Gradle plugin, from Lokal's Maven repository, at the package's `lokalPaymentSdk.nativeVersion`.
+The package ships no Kotlin libraries. The builds take them, and Payment's Gradle plugin, from Lokal's Maven repository, at the package's version.
 
 **From Core's package:** the Kotlin project template, Core's config plugin and the logger module.
 
@@ -186,7 +186,7 @@ Both packages are on the public npm registry. A 404 means that version isn't pub
 
 ### Gradle: `Could not find com.lokalapps.…`
 
-Lokal's libraries and Gradle plugins come from Lokal's Maven repository, `https://maven.getlokalapp.com`: `com.lokalapps.sdk.core` at the installed Core's version, `com.lokalapps.sdk.payment` at Payment's `lokalPaymentSdk.nativeVersion`. Check that the build machine can reach it, and that the version in the error is the one the installed package names. A missing Core version means the installed Core isn't the one Payment was built against; install the matching versions. For an SDK build published on this computer, set Core's `useMavenLocal: true`. Prebuild again after reinstalling.
+Lokal's libraries and Gradle plugins come from Lokal's Maven repository, `https://maven.getlokalapp.com`: `com.lokalapps.sdk.core` at the installed Core's version, `com.lokalapps.sdk.payment` at the Payment package's version. Check that the build machine can reach it, and that the version in the error is the one the installed package names. A missing Core version means the installed Core isn't the one Payment was built against; install the matching versions. For an SDK build published on this computer, set Core's `useMavenLocal: true`. Prebuild again after reinstalling.
 
 ### Android plugin or Kotlin incompatibility
 

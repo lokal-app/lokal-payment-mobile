@@ -58,7 +58,6 @@ entries_at() {
 pins() {
     cat <<PINS
 react-native/lokal-payment-expo-sdk/package.json|"version": "$1"
-react-native/lokal-payment-expo-sdk/package.json|"nativeVersion": "$1"
 react-native/expo-consumer/package.json|"@lokal-dev/react-native-payment": "$1"
 react-native/package-lock.json|"@lokal-dev/react-native-payment": "$1"
 kmp/compose-consumer/settings.gradle.kts|id("com.lokalapps.sdk.payment.settings") version "$1"
@@ -79,7 +78,6 @@ json_without_version() {
             const drop = (object, key) => { if (object && typeof object === "object") delete object[key]; };
             if (file.endsWith("lokal-payment-expo-sdk/package.json")) {
                 drop(json, "version");
-                drop(json.lokalPaymentSdk, "nativeVersion");
             } else if (file.endsWith("expo-consumer/package.json")) {
                 drop(json.dependencies, name);
             } else if (file.endsWith("package-lock.json")) {
@@ -325,8 +323,8 @@ MESSAGE
                 # The two pins of the Compose demo.
                 if (line == "id(\"com.lokalapps.sdk.payment.settings\") version \"" version "\"") return 1
                 if (line == "lokalPaymentSdk = \"" version "\"") return 1
-                names[1] = "version"; names[2] = "nativeVersion"; names[3] = "@lokal-dev/react-native-payment"
-                for (i = 1; i <= 3; i++) if (line == "\"" names[i] "\": \"" version "\"") return 1
+                names[1] = "version"; names[2] = "@lokal-dev/react-native-payment"
+                for (i = 1; i <= 2; i++) if (line == "\"" names[i] "\": \"" version "\"") return 1
                 return 0
             }
             /^(---|\+\+\+) / { next }

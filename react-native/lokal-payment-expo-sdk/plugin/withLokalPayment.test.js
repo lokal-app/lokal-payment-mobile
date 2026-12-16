@@ -17,10 +17,11 @@ function configAfterCore() {
   return { name: 'app', slug: 'app', _internal: { pluginHistory: { [CORE]: { name: CORE, version: '0.0.1' } } } };
 }
 
-test('native SDK version comes from package metadata', () => {
-  assert.equal(options.requireNativeSdkVersion({ lokalPaymentSdk: { nativeVersion: ' 1.2.3 ' } }), '1.2.3');
-  assert.throws(() => options.requireNativeSdkVersion({}), /lokalPaymentSdk\.nativeVersion/);
-  assert.equal(options.NATIVE_SDK_VERSION, sdkPackage.lokalPaymentSdk.nativeVersion);
+test('native SDK version is the package version', () => {
+  assert.equal(options.requireNativeSdkVersion({ version: ' 1.2.3 ' }), '1.2.3');
+  assert.throws(() => options.requireNativeSdkVersion({}), /must declare version/);
+  assert.throws(() => options.requireNativeSdkVersion({ version: ' ' }), /must declare version/);
+  assert.equal(options.NATIVE_SDK_VERSION, sdkPackage.version);
 });
 
 test('gateway reader normalizes codes and checks only their shape', () => {
@@ -123,8 +124,7 @@ test('package ships the host snippet and the facade copies, and leaves logging t
 
 test('package and Kotlin SDK share one version, and the package ships no Maven files', () => {
   const gradleVersion = /^version=(.+)$/m.exec(fs.readFileSync(path.join(sdkRoot, '../../kmp/sdk/gradle.properties'), 'utf8'))[1];
-  assert.equal(sdkPackage.version, sdkPackage.lokalPaymentSdk.nativeVersion);
-  assert.equal(gradleVersion, sdkPackage.lokalPaymentSdk.nativeVersion);
+  assert.equal(gradleVersion, sdkPackage.version);
   // Apps take Payment's Kotlin libraries from Lokal's Maven repository by this version, so packing runs no Gradle.
   assert.ok(!sdkPackage.files.includes('maven'));
   assert.doesNotMatch(sdkPackage.scripts.prepack, /gradle|maven/i);

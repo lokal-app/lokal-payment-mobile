@@ -68,7 +68,7 @@ flowchart TD
 ```ts
 withLokalSdk(config, {
   name: '@lokal-dev/react-native-payment',
-  gradlePlugin: { id: 'com.lokalapps.sdk.payment.settings', version: '<lokalPaymentSdk.nativeVersion>' },
+  gradlePlugin: { id: 'com.lokalapps.sdk.payment.settings', version: '<the package's version>' },
   properties: { lokalGateways, juspayClientId },
 });
 ```
@@ -78,9 +78,9 @@ withLokalSdk(config, {
 | `lokalGateways` | The gateway codes, comma-separated | `kmp/lokal-sdk.gradle.kts`, to set `LokalPaymentSdkExtension.gateways` and pick each optional bridge's variant |
 | `juspayClientId` | `juspay.clientId`, when set | Juspay's host contributors, on both platforms |
 
-Everything else Core finds from the package name. Payment's Kotlin libraries and Gradle plugins (group `com.lokalapps.sdk.payment`) are on Lokal's Maven repository at `nativeVersion`; the package ships none. Core adds that repository to the app's plugin and project repositories on Android and to the Kotlin project's repositories for the iOS build. `lokalMavenRepositories` lists the `maven/` folders of SDK packages that ship one, and is empty here. The package's folder itself reaches `kmp/lokal-sdk.gradle.kts` as `sdkPackageDir`, the first line of the `run { }` Core pastes it into, which is how the snippet finds `kmp/optional-bridges/` (the Kotlin project is the app's copy of Core's, not this package).
+Everything else Core finds from the package name. Payment's Kotlin libraries and Gradle plugins (group `com.lokalapps.sdk.payment`) are on Lokal's Maven repository at the package's version; the package ships none. Core adds that repository to the app's plugin and project repositories on Android and to the Kotlin project's repositories for the iOS build. `lokalMavenRepositories` lists the `maven/` folders of SDK packages that ship one, and is empty here. The package's folder itself reaches `kmp/lokal-sdk.gradle.kts` as `sdkPackageDir`, the first line of the `run { }` Core pastes it into, which is how the snippet finds `kmp/optional-bridges/` (the Kotlin project is the app's copy of Core's, not this package).
 
-Core writes the properties, with its own `lokalCoreVersion`, `lokalUseMavenLocal` and `lokalMavenRepositories`, to `android/gradle.properties` and `.lokal-kmp/gradle.properties`, and pastes `kmp/lokal-sdk.gradle.kts` into `.lokal-kmp/host/build.gradle.kts` after the line that applies Core's host plugin (imports at the top, the rest inside a `run { }`). Payment's Gradle plugin is a settings plugin: Core names it in the settings (section 6), never applies it to a project. Its version comes from `lokalPaymentSdk.nativeVersion` in the package's `package.json`.
+Core writes the properties, with its own `lokalCoreVersion`, `lokalUseMavenLocal` and `lokalMavenRepositories`, to `android/gradle.properties` and `.lokal-kmp/gradle.properties`, and pastes `kmp/lokal-sdk.gradle.kts` into `.lokal-kmp/host/build.gradle.kts` after the line that applies Core's host plugin (imports at the top, the rest inside a `run { }`). Payment's Gradle plugin is a settings plugin: Core names it in the settings (section 6), never applies it to a project. Its version is the package's version, `version` in its `package.json`.
 
 ## 5. Keeping generated state out of Git
 
@@ -95,7 +95,7 @@ Payment edits none of the app's Gradle files. Everything comes from Core, driven
 ### `settings.gradle`
 
 1. Core adds repositories to `pluginManagement`, where Expo's template leaves Gradle's default: Maven Local for Lokal's groups when `lokalUseMavenLocal` is `true`, Lokal's Maven repository, then the plugin portal, Google and Maven Central.
-2. Core names its settings plugin and each SDK's in the `plugins { }` block: `com.lokalapps.sdk.core.settings` and `com.lokalapps.sdk.payment.settings`, versioned with the packages' native versions. That line puts Payment's jar on the settings classpath; Core's settings plugin runs Payment's settings contributors there (Juspay's Maven repository, and Juspay's Gradle plugin onto the root project's buildscript classpath, which every project inherits).
+2. Core names its settings plugin and each SDK's in the `plugins { }` block: `com.lokalapps.sdk.core.settings` and `com.lokalapps.sdk.payment.settings`, versioned with the packages' versions. That line puts Payment's jar on the settings classpath; Core's settings plugin runs Payment's settings contributors there (Juspay's Maven repository, and Juspay's Gradle plugin onto the root project's buildscript classpath, which every project inherits).
 3. Core forwards the Maven repositories a settings contributor adds into every project, because React Native's template declares repositories per project, which makes Gradle ignore `dependencyResolutionManagement`.
 
 ### `app/build.gradle`

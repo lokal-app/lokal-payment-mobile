@@ -11,9 +11,6 @@
     "url": "git+https://github.com/lokal-app/lokal-payment-mobile.git",
     "directory": "react-native/lokal-payment-expo-sdk"
   },
-  "lokalPaymentSdk": {
-    "nativeVersion": "1.0.0-rc.3"
-  },
   "main": "index.js",
   "types": "index.d.ts",
   "files": [

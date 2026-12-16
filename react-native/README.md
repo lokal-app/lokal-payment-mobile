@@ -68,7 +68,7 @@ Both packages go in `app.json`'s plugins, Core first:
 }
 ```
 
-The packages ship no Kotlin libraries. Core's plugin adds Lokal's Maven repository, `https://maven.getlokalapp.com`, to the app's Gradle repositories, on Android and for the iOS framework build. The app takes Payment's Kotlin libraries and its Gradle plugin from there, at the version the package names (`lokalPaymentSdk.nativeVersion`). The libraries cover every gateway; `gateways` selects which ones are compiled into the app. The app needs no SDK source checkout and no Maven Local.
+The packages ship no Kotlin libraries. Core's plugin adds Lokal's Maven repository, `https://maven.getlokalapp.com`, to the app's Gradle repositories, on Android and for the iOS framework build. The app takes Payment's Kotlin libraries and its Gradle plugin from there, at the package's version. The libraries cover every gateway; `gateways` selects which ones are compiled into the app. The app needs no SDK source checkout and no Maven Local.
 
 The app developer does not add `*-android` artifacts, Swift packages, Maven repositories, an AAR, or an XCFramework manually. Those are implementation details owned by Payment's Gradle plugins and Core's host.
 
@@ -162,6 +162,6 @@ The tarball carries no Kotlin libraries, so the app needs `useMavenLocal: true` 
 
 ### Releasing
 
-Never reuse a published version. The package and the Kotlin SDK share one version: `version` in `kmp/sdk/gradle.properties`, `version` and `lokalPaymentSdk.nativeVersion` in `lokal-payment-expo-sdk/package.json`, and the pins of the test app and the Compose demo. `scripts/set-version.sh` writes them all, and a test holds the first three together.
+Never reuse a published version. The package and the Kotlin SDK share one version: `version` in `kmp/sdk/gradle.properties`, `version` in `lokal-payment-expo-sdk/package.json`, and the pins of the test app and the Compose demo. `scripts/set-version.sh` writes them all, and a test holds the first two together.
 
 The two are released together, by one command from the repository root: `scripts/release-payment.sh <version>`. It publishes the Kotlin libraries to Lokal's Maven repository and then the package to npm. [`CONTRIBUTING.md`](../CONTRIBUTING.md) has the rules for what the version may be.
