@@ -7,6 +7,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "prebuild": "expo prebuild",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'plugins/*.test.ts'",
     "test:sdk": "npm --prefix ../lokal-payment-expo-sdk test"
   },
   "dependencies": {
