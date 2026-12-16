@@ -19,6 +19,7 @@ export function PaymentConsoleScreen({
   events,
   gatewayReport,
   gatewayReportJson,
+  gatewayReportJsonError,
   gatewayStatusError,
   hostBackPressCount,
   hostConsumesBack,
@@ -47,6 +48,7 @@ export function PaymentConsoleScreen({
   sdkLogs,
   upiApps,
   upiAppsJson,
+  upiAppsJsonError,
   upiAppsError,
   upiAppsState,
 }) {
@@ -118,7 +120,7 @@ export function PaymentConsoleScreen({
           <RawResponsePanel
             method="LokalPayment.gatewayStatusJson()"
             value={gatewayReportJson}
-            error={gatewayStatusError}
+            error={gatewayReportJsonError}
             loading={isRefreshing}
             emptyMessage="Run “Refresh status” to inspect the report as the backend receives it."
           />
@@ -253,8 +255,8 @@ export function PaymentConsoleScreen({
           />
           <RawResponsePanel
             method="LokalPayment.installedUpiAppsJson()"
-            value={upiAppsState === 'loaded' ? upiAppsJson : null}
-            error={upiAppsError}
+            value={upiAppsJson}
+            error={upiAppsJsonError}
             loading={upiAppsState === 'loading'}
             emptyMessage="Run “Scan UPI apps” to inspect the apps as the backend receives them."
           />

@@ -18,7 +18,7 @@ requireNativeModule('LokalPayment')
 | `juspayConfigure(payload, tenantId)` | `LokalPayment.juspayConfigure` | Configure optional Juspay integration on the main queue |
 | `addListener(...)` | `onPaymentEvent` | Observe UI and payment-result events |
 
-The last two are what an app sends to its backend. The Kotlin SDK makes the JSON, in native code, so one backend serves both kinds of app and the package's JavaScript names none of the keys:
+`gatewayStatusJson()` and `installedUpiAppsJson()` are what an app sends to its backend. The Kotlin SDK makes the JSON, in native code, so one backend serves both kinds of app and the package's JavaScript names none of the keys:
 
 | JavaScript API | Made by Kotlin's | Resolves with |
 |---|---|---|
