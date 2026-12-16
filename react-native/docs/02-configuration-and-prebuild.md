@@ -68,7 +68,7 @@ flowchart TD
 ```ts
 withLokalSdk(config, {
   name: '@lokal-dev/react-native-payment',
-  gradlePlugin: { id: 'com.lokalapps.sdk.payment.settings', version: '<the package's version>' },
+  gradlePlugin: { id: 'com.lokalapps.sdk.payment.settings', version: '<package version>' },
   properties: { lokalGateways, juspayClientId },
 });
 ```

@@ -62,7 +62,7 @@ The React Native package deliberately does not contain a copied gateway enum tab
 The app's Kotlin project applies Core's host plugin only. Payment's plugin is a settings plugin: Core names it in the settings (`android/settings.gradle`, and the Kotlin project's own `settings.gradle.kts` for the iOS build), and Core's host plugin finds Payment's adapter on that classpath:
 
 ```kotlin
-id("com.lokalapps.sdk.payment.settings") version "<the package's version>"
+id("com.lokalapps.sdk.payment.settings") version "<package version>"
 ```
 
 Payment's snippet assigns the selected `LokalGateway` values to `LokalPaymentSdkExtension.gateways`. The plugin owns:
