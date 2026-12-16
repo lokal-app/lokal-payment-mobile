@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Sets Payment's version everywhere it's kept: the Gradle version, the React Native package's version and
-# lokalPaymentSdk.nativeVersion, the test app's pin, and the Compose demo's two pins. Refreshes the lock file.
+# Sets Payment's version everywhere it's kept: the Gradle version, the React Native package's version, the
+# test app's pin, and the Compose demo's two pins. Refreshes the lock file.
 #
 #   scripts/set-version.sh <version>
 #
@@ -38,7 +38,7 @@ const edit = (file, change) => {
   change(json);
   fs.writeFileSync(file, JSON.stringify(json, null, 2) + '\n');
 };
-edit(packageFile, (pkg) => { pkg.version = version; pkg.lokalPaymentSdk.nativeVersion = version; });
+edit(packageFile, (pkg) => { pkg.version = version; });
 edit(appFile, (app) => { app.dependencies[name] = version; });
 NODE
 (cd "$rn_dir" && npm install --no-audit --no-fund > /dev/null)

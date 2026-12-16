@@ -62,7 +62,7 @@ The React Native package deliberately does not contain a copied gateway enum tab
 The app's Kotlin project applies Core's host plugin only. Payment's plugin is a settings plugin: Core names it in the settings (`android/settings.gradle`, and the Kotlin project's own `settings.gradle.kts` for the iOS build), and Core's host plugin finds Payment's adapter on that classpath:
 
 ```kotlin
-id("com.lokalapps.sdk.payment.settings") version "<lokalPaymentSdk.nativeVersion>"
+id("com.lokalapps.sdk.payment.settings") version "<package version>"
 ```
 
 Payment's snippet assigns the selected `LokalGateway` values to `LokalPaymentSdkExtension.gateways`. The plugin owns:
@@ -140,7 +140,7 @@ The intended change sequence is:
 2. Implement/register its KMP gateway module on supported platforms and an unavailable registration where appropriate.
 3. Add Android settings/final-app contributors only if the vendor requires them.
 4. Add iOS Swift package, framework, resource, or prebuild contributions only if required.
-5. Publish the KMP SDK/plugin version and update `lokalPaymentSdk.nativeVersion` in the Expo package.
+5. Release the KMP SDK and the Expo package together, under one version.
 6. Add an optional bridge only for a separate optional API like `JuspaySdk.configure`: a folder under `kmp/optional-bridges/<gateway>/` with `available` and `unavailable` variants, one `kotlin.srcDir(optionalBridgeDir(LokalGateway.<GATEWAY>))` line in `kmp/lokal-sdk.gradle.kts`, and a facade in each native module. Normal payment behavior needs no per-gateway RN bridge code.
 7. Test no gateway, the new gateway alone, and combinations with existing gateways on both platforms.
 

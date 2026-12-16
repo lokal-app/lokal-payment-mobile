@@ -217,15 +217,14 @@ jobs:
           node-version: '24'
           package-manager-cache: false
 
-      # The package has Payment's version, and takes Payment at that version.
+      # The package has Payment's version: it takes Payment at its own version.
       - name: Check the package is this commit's version
         id: package
         run: |
           payment="$(sed -n 's/^version=//p' ../kmp/sdk/gradle.properties)"
           version="$(node -p "require('./lokal-payment-expo-sdk/package.json').version")"
-          native="$(node -p "require('./lokal-payment-expo-sdk/package.json').lokalPaymentSdk.nativeVersion")"
-          if [ "$version" != "$payment" ] || [ "$native" != "$payment" ]; then
-            echo "::error::Payment is $payment here, but the package is $version and takes Payment $native. Set them together: scripts/set-version.sh."
+          if [ "$version" != "$payment" ]; then
+            echo "::error::Payment is $payment here, but the package is $version. Set them together: scripts/set-version.sh."
             exit 1
           fi
           # The npm job takes it as it is: a version, and nothing else.

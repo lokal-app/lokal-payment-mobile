@@ -8,14 +8,17 @@ export type LokalPaymentPluginProps = {
   storeKitConfiguration?: unknown;
 };
 
-type PackageJson = { name: string; version: string; lokalPaymentSdk?: { nativeVersion?: unknown } };
+type PackageJson = { name: string; version: string };
 
 // Compiled to plugin/build, at the same depth as plugin/src.
 export const PACKAGE_DIR = path.resolve(__dirname, '..', '..');
 
 export const pkg: PackageJson = JSON.parse(fs.readFileSync(path.join(PACKAGE_DIR, 'package.json'), 'utf8'));
 
-/** The Payment SDK version this package builds against: its runtime and its Gradle plugins. */
+/**
+ * The Payment SDK version this package builds against, its runtime and its Gradle plugins: the package's own version.
+ * The two are released together, under one version.
+ */
 export const NATIVE_SDK_VERSION = requireNativeSdkVersion(pkg);
 
 /**
@@ -35,9 +38,9 @@ export const GATEWAYS_PROPERTY = 'lokalGateways';
 export const JUSPAY_CLIENT_ID_PROPERTY = 'juspayClientId';
 
 export function requireNativeSdkVersion(packageJson: PackageJson | undefined): string {
-  const version = packageJson?.lokalPaymentSdk?.nativeVersion;
+  const version = packageJson?.version;
   if (typeof version !== 'string' || !version.trim()) {
-    throw new Error('withLokalPayment: package.json must declare lokalPaymentSdk.nativeVersion.');
+    throw new Error('withLokalPayment: package.json must declare version.');
   }
   return version.trim();
 }

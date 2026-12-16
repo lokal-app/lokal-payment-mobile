@@ -52,7 +52,7 @@ else
   esac
 fi
 
-payment="$(node -p "require('$package/package.json').lokalPaymentSdk.nativeVersion")"
+payment="$(node -p "require('$package/package.json').version")"
 # The Core that Payment is built on: its package is installed beside Payment's, at that version.
 core="$(sed -n 's/^lokal-core-sdk = "\(.*\)"$/\1/p' "$catalog")"
 [ -n "$core" ] || { echo "$catalog doesn't name the Core version Payment builds on (lokal-core-sdk)." >&2; exit 1; }
