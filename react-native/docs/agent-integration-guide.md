@@ -236,11 +236,11 @@ Until it has run, `gatewayStatus()` reports Juspay as unavailable and a Juspay `
 ```ts
 const apps = await LokalPayment.installedUpiApps(); // [{ displayName, packageName, urlScheme, supports }]
 
-// To send them to your backend, convert them first. The backend's keys are snake_case:
-UpiApp.toJsonArray(apps); // [{ display_name, package_name, url_scheme, supports }]
+// To send them to your backend, ask for them with the backend's keys, which are snake_case:
+const appsForBackend = await LokalPayment.installedUpiAppsJson(); // [{ display_name, package_name, url_scheme, supports }]
 ```
 
-`UpiApp` is imported from the package beside `LokalPayment`. An entry of the result can go back as it is in the UPI intent gateway's `allowed_apps`.
+To send some of the apps, filter that array. An entry of it can go back as it is in the UPI intent gateway's `allowed_apps`. The status report has the same pair: `gatewayStatus()` for the app, `gatewayStatusJson()` for the backend.
 
 ### Logging (optional, through Core)
 

@@ -34,6 +34,16 @@ const LokalPayment = {
     return nativeModule.installedUpiApps();
   },
 
+  // What goes to the backend is made by Kotlin, in native code: the status report's toJson() and the UPI apps'
+  // toJsonArray(). It crosses as text and is parsed here, so no key of it is written in this file.
+  async gatewayStatusJson() {
+    return JSON.parse(await nativeModule.gatewayStatusJson());
+  },
+
+  async installedUpiAppsJson() {
+    return JSON.parse(await nativeModule.installedUpiAppsJson());
+  },
+
   juspayConfigure(initPayload, tenantId = null) {
     return nativeModule.juspayConfigure(bridgeJsonText(initPayload), tenantId);
   },
@@ -47,44 +57,4 @@ const LokalPayment = {
   },
 };
 
-// What Kotlin's List<UpiApp>.toJsonArray() gives a Kotlin app: the same apps with the backend's keys (UpiApp's
-// @SerialName in the Kotlin SDK), which are also the keys of an entry in the UPI intent gateway's allowed_apps.
-const UpiApp = {
-  toJsonArray(apps) {
-    return apps.map((app) => ({
-      display_name: app.displayName,
-      package_name: app.packageName,
-      url_scheme: app.urlScheme,
-      supports: [...app.supports],
-    }));
-  },
-};
-
-// What Kotlin's GatewayStatusReport.toJson() gives a Kotlin app: the report from gatewayStatus() with the backend's
-// keys (the @SerialName in the Kotlin SDK). Like Kotlin, a gateway's metadata leaves out extras when it has none, and
-// copies the keys inside extras as they are: they're the gateway's own, not the SDK's.
-function gatewayMetadataJson(metadata) {
-  const json = { module_version: metadata.moduleVersion, vendor_sdk_version: metadata.vendorSdkVersion };
-  if (metadata.extras && Object.keys(metadata.extras).length > 0) json.extras = { ...metadata.extras };
-  return json;
-}
-
-const GatewayStatusReport = {
-  toJson(report) {
-    return {
-      payment_sdk_version: report.paymentSdkVersion,
-      available: report.available.map((entry) => ({
-        gateway_checkout: entry.gateway,
-        metadata: gatewayMetadataJson(entry.metadata),
-      })),
-      unavailable: report.unavailable.map((entry) => ({
-        gateway_checkout: entry.gateway,
-        reason_code: entry.reasonCode,
-        reason_message: entry.reasonMessage,
-        metadata: gatewayMetadataJson(entry.metadata),
-      })),
-    };
-  },
-};
-
-module.exports = { LokalPayment, UpiApp, GatewayStatusReport };
+module.exports = { LokalPayment };

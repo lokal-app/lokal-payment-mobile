@@ -1,5 +1,5 @@
 {
-  "about": "What the backend receives from an app, with Kotlin's keys. The Kotlin SDK's BackendJsonFixtureTest builds the same sample report and apps and checks GatewayStatusReport.toJson() and List<UpiApp>.toJsonArray() give exactly this; index.test.js checks the React Native package's GatewayStatusReport.toJson and UpiApp.toJsonArray do too. Made-up values.",
+  "about": "What the backend receives from an app. BackendJsonFixtureTest builds this sample report and these apps and checks GatewayStatusReport.toJson() and List<UpiApp>.toJsonArray() give exactly this. The React Native package sends the same: it calls those two functions in native code. Made-up values.",
   "gateway_status_report": {
     "payment_sdk_version": "9.9.9",
     "available": [

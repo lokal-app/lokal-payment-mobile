@@ -221,6 +221,17 @@ public final class LokalPaymentModule: Module {
       LokalPaymentSdk.shared.installedUpiApps().map { $0.toBridgeRecord() }
     }
 
+    // What goes to the backend, as the SDK's own JSON text: the package's JS parses it and maps no key.
+    AsyncFunction("gatewayStatusJson") { () -> String in
+      LokalPaymentSdk.shared.gatewayStatus().toJson()
+    }
+
+    AsyncFunction("installedUpiAppsJson") { () -> String in
+      // Kotlin's JsonArray reaches Swift as an array of its elements. Each one's description is its JSON text.
+      let apps = UpiAppKt.toJsonArray(LokalPaymentSdk.shared.installedUpiApps())
+      return "[" + apps.map { $0.description }.joined(separator: ",") + "]"
+    }
+
     AsyncFunction("juspayConfigure") { (initPayloadJson: String, tenantId: String?) in
       try invokeJuspayConfigure(initPayloadJson: initPayloadJson, tenantId: tenantId)
     }.runOnQueue(.main)

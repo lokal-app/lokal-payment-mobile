@@ -339,10 +339,10 @@ Three things Payment gives an app are meant for its backend, already with the ba
 | What | Kotlin | React Native |
 |---|---|---|
 | A payment's result, for the results API | `event.resultBody()`, a `JsonObject` (`resultBodyJson()` as text) | `event.resultBody` |
-| The gateway status report | `report.toJson()`, JSON text | `GatewayStatusReport.toJson(report)`, an object |
-| The UPI apps on the phone | `apps.toJsonArray()`, a `JsonArray` | `UpiApp.toJsonArray(apps)` |
+| The gateway status report | `report.toJson()`, JSON text | `await LokalPayment.gatewayStatusJson()`, an object |
+| The UPI apps on the phone | `apps.toJsonArray()`, a `JsonArray` | `await LokalPayment.installedUpiAppsJson()`, an array |
 
-Each gives the same keys on both. The tests of both sides check that against one file, `react-native/lokal-payment-expo-sdk/test-fixtures/backend-json.json`.
+Each gives the same keys on both, because Kotlin makes all three: the React Native package calls these Kotlin functions in native code and hands the app what they return, parsed. `kmp/sdk/shared/src/androidHostTest/backend-json.json` shows the last two in full, and a test holds Kotlin to it.
 
 ## JSON helpers
 
