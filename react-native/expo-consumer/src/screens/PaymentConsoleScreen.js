@@ -18,6 +18,8 @@ import { palette } from '../theme/demoTheme';
 export function PaymentConsoleScreen({
   events,
   gatewayReport,
+  gatewayReportJson,
+  gatewayReportJsonError,
   gatewayStatusError,
   hostBackPressCount,
   hostConsumesBack,
@@ -45,6 +47,8 @@ export function PaymentConsoleScreen({
   paymentOrderInputs,
   sdkLogs,
   upiApps,
+  upiAppsJson,
+  upiAppsJsonError,
   upiAppsError,
   upiAppsState,
 }) {
@@ -112,6 +116,13 @@ export function PaymentConsoleScreen({
             error={gatewayStatusError}
             loading={isRefreshing}
             emptyMessage="Run “Refresh status” to inspect the complete value returned across the native bridge."
+          />
+          <RawResponsePanel
+            method="LokalPayment.gatewayStatusJson()"
+            value={gatewayReportJson}
+            error={gatewayReportJsonError}
+            loading={isRefreshing}
+            emptyMessage="Run “Refresh status” to inspect the report as the backend receives it."
           />
         </View>
 
@@ -241,6 +252,13 @@ export function PaymentConsoleScreen({
             error={upiAppsError}
             loading={upiAppsState === 'loading'}
             emptyMessage="Run “Scan UPI apps” to inspect the complete array returned across the native bridge."
+          />
+          <RawResponsePanel
+            method="LokalPayment.installedUpiAppsJson()"
+            value={upiAppsJson}
+            error={upiAppsJsonError}
+            loading={upiAppsState === 'loading'}
+            emptyMessage="Run “Scan UPI apps” to inspect the apps as the backend receives them."
           />
         </View>
 

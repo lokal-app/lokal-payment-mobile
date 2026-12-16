@@ -143,6 +143,7 @@ The event carries `operationId`, `paymentOrderId`, gateway code, optional metada
 
 - `gatewayStatus()` directly calls the KMP status API and maps the report to records.
 - `installedUpiApps()` calls the KMP platform implementation and maps each `UpiApp`.
+- `gatewayStatusJson()` and `installedUpiAppsJson()` return the KMP API's own JSON text (`toJson()`, `toJsonArray()`), which the package's JavaScript parses. Nothing is mapped.
 - `juspayConfigure()` calls the compile-selected optional bridge, `bridgeConfigureJuspay`. If Juspay was not selected, the bridge's `unavailable` variant throws and the facade rejects with `gateway_not_included`, without linking the optional artifact.
 
 Logging has no call here: Payment writes to Core's `Log`, and the app sets the logger through `@lokal-dev/react-native-core`.

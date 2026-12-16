@@ -30,7 +30,8 @@
           ],
           "storeKitConfiguration": "./Products.storekit"
         }
-      ]
+      ],
+      "./plugins/withSceneLifecycle.ts"
     ]
   }
 }

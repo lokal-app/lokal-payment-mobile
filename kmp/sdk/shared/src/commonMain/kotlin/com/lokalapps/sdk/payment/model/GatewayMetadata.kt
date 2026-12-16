@@ -71,7 +71,7 @@ data class GatewayStatusReport(
      * ones) the reason, as JSON text with the backend's keys (`payment_sdk_version`,
      * `gateway_checkout`, `reason_code`, ...): to send to the backend, or to log. [PaymentGateway]
      * values encode as their [PaymentGateway.code] (e.g. `"juspay"`). The React
-     * Native package's `GatewayStatusReport.toJson(report)` gives the same keys.
+     * Native package's `gatewayStatusJson()` is this text, parsed.
      */
     fun toJson(): String = lenientJson.encodeToString(this)
 }

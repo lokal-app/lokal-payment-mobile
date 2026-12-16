@@ -1,9 +1,7 @@
 // @lokal-dev/react-native-payment's JS API. `payment` is the package itself, `plugin` is the options its
 // config plugin takes in app.json.
 // Written by `npm run api:update`. Within a release line a line here is only ever added.
-payment const GatewayStatusReport
 payment const LokalPayment
-payment const UpiApp
 payment field AvailableGateway.gateway: PaymentGateway
 payment field AvailableGateway.metadata: GatewayMetadata
 payment field AvailableGatewayJson.gateway_checkout: PaymentGateway
@@ -56,13 +54,13 @@ payment field UpiAppJson.display_name: string
 payment field UpiAppJson.package_name: string | null
 payment field UpiAppJson.supports: UpiAction[]
 payment field UpiAppJson.url_scheme: string | null
-payment member GatewayStatusReport.toJson(report: GatewayStatusReport): GatewayStatusReportJson
 payment member LokalPayment.addListener(listener: (event: LokalPaymentEvent) => void): PaymentSubscription
 payment member LokalPayment.gatewayStatus(): Promise<GatewayStatusReport>
+payment member LokalPayment.gatewayStatusJson(): Promise<GatewayStatusReportJson>
 payment member LokalPayment.installedUpiApps(): Promise<UpiApp[]>
+payment member LokalPayment.installedUpiAppsJson(): Promise<UpiAppJson[]>
 payment member LokalPayment.juspayConfigure(initPayload: Record<string, unknown>, tenantId?: string | null): Promise<void>
 payment member LokalPayment.pay(order: PaymentOrder): Promise<string>
-payment member UpiApp.toJsonArray(apps: readonly UpiApp[]): UpiAppJson[]
 payment type AvailableGateway
 payment type AvailableGatewayJson
 payment type CancelReason

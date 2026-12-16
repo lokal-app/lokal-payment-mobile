@@ -95,19 +95,11 @@ export type UnavailableGatewayJson = {
   metadata: GatewayMetadataJson;
 };
 
-/** A gateway status report with the backend's keys: what `GatewayStatusReport.toJson` returns. */
+/** A gateway status report with the backend's keys: what `LokalPayment.gatewayStatusJson()` resolves with. */
 export type GatewayStatusReportJson = {
   payment_sdk_version: string;
   available: AvailableGatewayJson[];
   unavailable: UnavailableGatewayJson[];
-};
-
-export declare const GatewayStatusReport: {
-  /**
-   * The report from `gatewayStatus()` with the backend's keys, to send to the backend. The same as
-   * `GatewayStatusReport.toJson()` in the Kotlin SDK, as an object here, not JSON text.
-   */
-  toJson(report: GatewayStatusReport): GatewayStatusReportJson;
 };
 
 export type UpiApp = {
@@ -125,22 +117,14 @@ export type UpiApp = {
 export type UpiAction = 'pay' | 'mandate';
 
 /**
- * A UPI app with the backend's keys: what `UpiApp.toJsonArray` returns, and what an entry of the UPI intent
- * gateway's `allowed_apps` takes.
+ * A UPI app with the backend's keys: an entry of what `LokalPayment.installedUpiAppsJson()` resolves with, and
+ * what an entry of the UPI intent gateway's `allowed_apps` takes.
  */
 export type UpiAppJson = {
   display_name: string;
   package_name: string | null;
   url_scheme: string | null;
   supports: UpiAction[];
-};
-
-export declare const UpiApp: {
-  /**
-   * These apps with the backend's keys, to send the result of `installedUpiApps()`, or a part of it, to the
-   * backend. The same as `List<UpiApp>.toJsonArray()` in the Kotlin SDK.
-   */
-  toJsonArray(apps: readonly UpiApp[]): UpiAppJson[];
 };
 
 export type PaymentSubscription = { remove(): void };
@@ -158,6 +142,17 @@ export declare const LokalPayment: {
   pay(order: PaymentOrder): Promise<string>;
   gatewayStatus(): Promise<GatewayStatusReport>;
   installedUpiApps(): Promise<UpiApp[]>;
+  /**
+   * The gateway status report with the backend's keys, to send to the backend. The Kotlin SDK's
+   * `GatewayStatusReport.toJson()` makes it, in native code, so it is the same from Android, iOS and here. It reads
+   * the gateways again on every call: call it when sending, not from a report read earlier.
+   */
+  gatewayStatusJson(): Promise<GatewayStatusReportJson>;
+  /**
+   * The UPI apps on the phone with the backend's keys, to send to the backend, all of them or the entries the app
+   * keeps. The Kotlin SDK's `List<UpiApp>.toJsonArray()` makes it, in native code.
+   */
+  installedUpiAppsJson(): Promise<UpiAppJson[]>;
   juspayConfigure(
     initPayload: Record<string, unknown>,
     tenantId?: string | null,

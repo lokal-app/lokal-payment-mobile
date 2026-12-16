@@ -15,10 +15,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Holds what this SDK sends a backend to the shared fixture, which the React Native package's tests
- * hold its own copies of the same functions to. So a key changed on one side and not the other fails
- * on that side. The samples here and in index.test.js are the same values, written once in each
- * language. Host test only: it reads a file of the repository.
+ * Holds what this SDK sends a backend to one file, `backend-json.json`, so a changed key fails here and
+ * the file shows the whole shape. The React Native package sends the same JSON: it calls these functions
+ * in native code. Host test only: it reads a file of the repository.
  */
 class BackendJsonFixtureTest {
     private val fixture = Json.parseToJsonElement(fixtureFile().readText()).jsonObject
@@ -55,12 +54,10 @@ class BackendJsonFixtureTest {
         assertEquals(fixture.getValue("upi_apps"), apps.toJsonArray())
     }
 
-    // Gradle runs host tests from the module's folder; the fixture is beside the package, at the repository's root.
+    // Gradle runs host tests from the module's folder.
     private fun fixtureFile(): File {
-        val relative = "react-native/lokal-payment-expo-sdk/test-fixtures/backend-json.json"
-        return generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
-            .map { File(it, relative) }
-            .firstOrNull { it.isFile }
-            ?: error("$relative not found above ${System.getProperty("user.dir")}")
+        val relative = "src/androidHostTest/backend-json.json"
+        return File(System.getProperty("user.dir"), relative).takeIf { it.isFile }
+            ?: error("$relative not found in ${System.getProperty("user.dir")}")
     }
 }

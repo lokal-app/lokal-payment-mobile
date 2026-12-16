@@ -13,17 +13,21 @@ requireNativeModule('LokalPayment')
 | `pay(order)` | `LokalPayment.pay` | Start a payment from the backend's order object; resolves with operation ID |
 | `gatewayStatus()` | `LokalPayment.gatewayStatus` | Report compiled/registered gateway availability |
 | `installedUpiApps()` | `LokalPayment.installedUpiApps` | Return platform-discovered UPI applications |
+| `gatewayStatusJson()` | `LokalPayment.gatewayStatusJson` | The status report as the Kotlin SDK's JSON text, parsed in the package's JS |
+| `installedUpiAppsJson()` | `LokalPayment.installedUpiAppsJson` | The UPI apps as the Kotlin SDK's JSON text, parsed in the package's JS |
 | `juspayConfigure(payload, tenantId)` | `LokalPayment.juspayConfigure` | Configure optional Juspay integration on the main queue |
 | `addListener(...)` | `onPaymentEvent` | Observe UI and payment-result events |
 
-Two helpers are plain JavaScript, with no native call. They give the backend the keys the Kotlin SDK gives it, so one backend serves both kinds of app:
+`gatewayStatusJson()` and `installedUpiAppsJson()` are what an app sends to its backend. The Kotlin SDK makes the JSON, in native code, so one backend serves both kinds of app and the package's JavaScript names none of the keys:
 
-| JavaScript API | Kotlin equivalent | Gives |
+| JavaScript API | Made by Kotlin's | Resolves with |
 |---|---|---|
-| `GatewayStatusReport.toJson(report)` | `GatewayStatusReport.toJson()` | The report from `gatewayStatus()`, with snake_case keys (`payment_sdk_version`, `reason_code`, …), as an object |
-| `UpiApp.toJsonArray(apps)` | `List<UpiApp>.toJsonArray()` | The apps from `installedUpiApps()`, with snake_case keys |
+| `gatewayStatusJson()` | `GatewayStatusReport.toJson()` | The status report with snake_case keys (`payment_sdk_version`, `reason_code`, …), as an object |
+| `installedUpiAppsJson()` | `List<UpiApp>.toJsonArray()` | The UPI apps on the phone with snake_case keys, as an array |
 
-A payment's result needs no helper: each terminal event already carries `resultBody`, built by the Kotlin SDK.
+Each reads the SDK again when called, so call it when sending. To send some of the UPI apps, filter the array.
+
+A payment's result works the same way: each terminal event already carries `resultBody`, built by the Kotlin SDK.
 
 [`index.d.ts`](../lokal-payment-expo-sdk/index.d.ts) is the consumer contract. The KMP API remains the domain authority behind it. Logging is not part of this surface: it comes from `@lokal-dev/react-native-core` (section 6).
 

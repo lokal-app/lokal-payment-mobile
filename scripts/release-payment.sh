@@ -456,8 +456,12 @@ if [ -z "${pull_request:-}" ]; then
         git config --local "lokal-release.$tag.commit" "$(git rev-parse "refs/heads/$release_branch")"
         git push --quiet origin "$release_branch"
     fi
+    # The description's last line is CodeRabbit's own switch: it reviews no pull request that has it. This one only
+    # sets the version, so there's nothing for it to review.
     gh pr create --base main --head "$release_branch" --title "Release Payment $version" \
-        --body "Sets the version to $version. Made by \`scripts/release-payment.sh\`, which tags the merged commit \`$tag\`; the tag starts the release." > /dev/null
+        --body "Sets the version to $version. Made by \`scripts/release-payment.sh\`, which tags the merged commit \`$tag\`; the tag starts the release.
+
+@coderabbitai ignore" > /dev/null
     # GitHub lists a pull request a moment after it's opened.
     tries=0
     found=''

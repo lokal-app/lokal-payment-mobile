@@ -34,6 +34,8 @@ export default function App() {
   );
   const [listenerReady, setListenerReady] = useState(false);
   const [gatewayReport, setGatewayReport] = useState(null);
+  const [gatewayReportJson, setGatewayReportJson] = useState(null);
+  const [gatewayReportJsonError, setGatewayReportJsonError] = useState(null);
   const [gatewayStatusError, setGatewayStatusError] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [juspayState, setJuspayState] = useState('idle');
@@ -51,6 +53,8 @@ export default function App() {
   const [sdkLogs, setSdkLogs] = useState([]);
   const [upiAppsState, setUpiAppsState] = useState('idle');
   const [upiApps, setUpiApps] = useState([]);
+  const [upiAppsJson, setUpiAppsJson] = useState(null);
+  const [upiAppsJsonError, setUpiAppsJsonError] = useState(null);
   const [upiAppsError, setUpiAppsError] = useState(null);
   const [hostConsumesBack, setHostConsumesBack] = useState(false);
   const [hostBackPressCount, setHostBackPressCount] = useState(0);
@@ -118,10 +122,17 @@ export default function App() {
   const refreshGatewayStatus = async () => {
     setIsRefreshing(true);
     setGatewayStatusError(null);
+    setGatewayReportJsonError(null);
     try {
       setGatewayReport(await LokalPayment.gatewayStatus());
     } catch (error) {
       setGatewayStatusError(describeError(error));
+    }
+    // Its own call with its own error: a failure here says nothing about gatewayStatus().
+    try {
+      setGatewayReportJson(await LokalPayment.gatewayStatusJson());
+    } catch (error) {
+      setGatewayReportJsonError(describeError(error));
     } finally {
       setIsRefreshing(false);
     }
@@ -167,6 +178,14 @@ export default function App() {
   const loadInstalledUpiApps = async () => {
     setUpiAppsState('loading');
     setUpiAppsError(null);
+    setUpiAppsJson(null);
+    setUpiAppsJsonError(null);
+    // Its own call with its own error: a failure here doesn't make the scan a failed one.
+    try {
+      setUpiAppsJson(await LokalPayment.installedUpiAppsJson());
+    } catch (error) {
+      setUpiAppsJsonError(describeError(error));
+    }
     try {
       setUpiApps(await LokalPayment.installedUpiApps());
       setUpiAppsState('loaded');
@@ -300,6 +319,8 @@ export default function App() {
               <PaymentConsoleScreen
                 events={events}
                 gatewayReport={gatewayReport}
+                gatewayReportJson={gatewayReportJson}
+                gatewayReportJsonError={gatewayReportJsonError}
                 gatewayStatusError={gatewayStatusError}
                 hostBackPressCount={hostBackPressCount}
                 hostConsumesBack={hostConsumesBack}
@@ -327,6 +348,8 @@ export default function App() {
                 paymentOrderInputs={paymentOrderInputs}
                 sdkLogs={sdkLogs}
                 upiApps={upiApps}
+                upiAppsJson={upiAppsJson}
+                upiAppsJsonError={upiAppsJsonError}
                 upiAppsError={upiAppsError}
                 upiAppsState={upiAppsState}
               />

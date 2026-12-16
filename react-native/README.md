@@ -75,14 +75,14 @@ The app developer does not add `*-android` artifacts, Swift packages, Maven repo
 ## Public JavaScript entry point
 
 ```js
-import { GatewayStatusReport, LokalPayment, UpiApp } from "@lokal-dev/react-native-payment";
+import { LokalPayment } from "@lokal-dev/react-native-payment";
 import { LokalCore, LokalLogger } from "@lokal-dev/react-native-core";
 
 const operationId = await LokalPayment.pay(backendOrder); // the create-order response, as received
 const status = await LokalPayment.gatewayStatus();
-const statusForBackend = GatewayStatusReport.toJson(status); // the same report, with the backend's keys
+const statusForBackend = await LokalPayment.gatewayStatusJson(); // the report, with the backend's keys
 const apps = await LokalPayment.installedUpiApps();
-const appsForBackend = UpiApp.toJsonArray(apps); // the same apps, with the backend's keys
+const appsForBackend = await LokalPayment.installedUpiAppsJson(); // the apps, with the backend's keys
 
 const subscription = LokalPayment.addListener((event) => {
   console.log(event);

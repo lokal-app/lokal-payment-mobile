@@ -10,6 +10,7 @@ import com.lokalapps.sdk.payment.model.LokalPaymentEvent
 import com.lokalapps.sdk.payment.model.PaymentGatewayEvent
 import com.lokalapps.sdk.payment.model.UnavailableGateway
 import com.lokalapps.sdk.payment.upi.UpiApp
+import com.lokalapps.sdk.payment.upi.toJsonArray
 import com.lokalapps.sdk.core.reactnative.json.toBridgeMap
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Queues
@@ -126,6 +127,15 @@ class LokalPaymentModule : Module() {
 
         AsyncFunction("installedUpiApps") {
             LokalPaymentSdk.installedUpiApps().map(UpiApp::toBridgeRecord)
+        }
+
+        // What goes to the backend, as the SDK's own JSON text: the package's JS parses it and maps no key.
+        AsyncFunction("gatewayStatusJson") {
+            LokalPaymentSdk.gatewayStatus().toJson()
+        }
+
+        AsyncFunction("installedUpiAppsJson") {
+            LokalPaymentSdk.installedUpiApps().toJsonArray().toString()
         }
 
         AsyncFunction("juspayConfigure") { initPayloadJson: String, tenantId: String? ->
