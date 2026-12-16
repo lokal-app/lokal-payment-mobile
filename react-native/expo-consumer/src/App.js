@@ -34,6 +34,7 @@ export default function App() {
   );
   const [listenerReady, setListenerReady] = useState(false);
   const [gatewayReport, setGatewayReport] = useState(null);
+  const [gatewayReportJson, setGatewayReportJson] = useState(null);
   const [gatewayStatusError, setGatewayStatusError] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [juspayState, setJuspayState] = useState('idle');
@@ -51,6 +52,7 @@ export default function App() {
   const [sdkLogs, setSdkLogs] = useState([]);
   const [upiAppsState, setUpiAppsState] = useState('idle');
   const [upiApps, setUpiApps] = useState([]);
+  const [upiAppsJson, setUpiAppsJson] = useState(null);
   const [upiAppsError, setUpiAppsError] = useState(null);
   const [hostConsumesBack, setHostConsumesBack] = useState(false);
   const [hostBackPressCount, setHostBackPressCount] = useState(0);
@@ -120,6 +122,7 @@ export default function App() {
     setGatewayStatusError(null);
     try {
       setGatewayReport(await LokalPayment.gatewayStatus());
+      setGatewayReportJson(await LokalPayment.gatewayStatusJson());
     } catch (error) {
       setGatewayStatusError(describeError(error));
     } finally {
@@ -169,6 +172,7 @@ export default function App() {
     setUpiAppsError(null);
     try {
       setUpiApps(await LokalPayment.installedUpiApps());
+      setUpiAppsJson(await LokalPayment.installedUpiAppsJson());
       setUpiAppsState('loaded');
     } catch (error) {
       setUpiAppsError(describeError(error));
@@ -300,6 +304,7 @@ export default function App() {
               <PaymentConsoleScreen
                 events={events}
                 gatewayReport={gatewayReport}
+                gatewayReportJson={gatewayReportJson}
                 gatewayStatusError={gatewayStatusError}
                 hostBackPressCount={hostBackPressCount}
                 hostConsumesBack={hostConsumesBack}
@@ -327,6 +332,7 @@ export default function App() {
                 paymentOrderInputs={paymentOrderInputs}
                 sdkLogs={sdkLogs}
                 upiApps={upiApps}
+                upiAppsJson={upiAppsJson}
                 upiAppsError={upiAppsError}
                 upiAppsState={upiAppsState}
               />
