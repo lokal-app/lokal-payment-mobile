@@ -94,7 +94,7 @@ What an app has to have to use Payment is part of what it depends on, like the A
 
 The version is the `version=` line of `kmp/sdk/gradle.properties`, and the React Native package, the test app and the demo carry the same number. `scripts/set-version.sh` writes them all.
 
-Outside a release, the placeholder is the only way the version changes. A release sets the version, in a pull request that changes nothing else, which `scripts/release-payment.sh` opens. What it may be follows from what merged since the last final release:
+Outside a release, the placeholder is the only way the version changes. A release sets the version, always to a later one, in a pull request that changes nothing else, which `scripts/release-payment.sh` opens. What it may be follows from what merged since the last final release:
 
 | Since the last final release | The next release is | After 1.0.0 |
 |---|---|---|

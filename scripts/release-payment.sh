@@ -252,7 +252,7 @@ case $status in
             wait_for_npm "$going" "$this_repository"
             exit 0
         fi
-        fail "Payment $version is published at $MAVEN_REPOSITORY, but npm doesn't have $PACKAGE $version. If the npm job of publish-payment.yml's run for $tag failed, fix the cause and re-run that job on GitHub. If the run skipped that job, npm didn't have the package when it started: re-run the whole run there."
+        fail "Payment $version is published at $MAVEN_REPOSITORY, but npm doesn't have $PACKAGE $version. If the npm job of publish-payment.yml's run for $tag failed, fix the cause and re-run that job on GitHub. If the run skipped that job, npm didn't have the package when it started: re-run the whole run there. If the job passed a moment ago, npm may not list the version yet: run this again in a minute."
         ;;
     *) fail "can't read $MAVEN_REPOSITORY (HTTP $status for $payment_pom)" ;;
 esac
@@ -433,14 +433,14 @@ if [ -z "${pull_request:-}" ]; then
     made="$(made_commit)"
     here="$(git rev-parse -q --verify "refs/heads/$release_branch" || true)"
     there="$(git ls-remote origin "refs/heads/$release_branch" | cut -f1)"
-    [ -z "$here" ] || [ "$here" = "$made" ] || fail "the branch $release_branch here isn't one this script made. Rename or delete it, then run this again."
-    [ -z "$there" ] || [ "$there" = "$made" ] || fail "GitHub has a branch $release_branch that this script didn't make. Look at it there and delete it, then run this again."
+    [ -z "$here" ] || [ "$here" = "$made" ] || fail "the branch $release_branch here isn't one this script made. Rename or delete it, discard the version this run set (git checkout -- .), then run this again."
+    [ -z "$there" ] || [ "$there" = "$made" ] || fail "GitHub has a branch $release_branch that this script didn't make. Look at it there and delete it, discard the version this run set (git checkout -- .), then run this again."
     if [ -n "$there" ] && [ "$(git rev-parse "$made^")" = "$(git rev-parse HEAD)" ] && git diff --quiet "$made"; then
         # An earlier run stopped between pushing the release's commit and opening its pull request, and main is as
         # it was: that commit is this release, to the letter. It's used as it is.
         git checkout --quiet -- .
     else
-        [ -z "$there" ] || fail "GitHub has $release_branch from an earlier run, made before main changed. Delete it there (git push origin --delete $release_branch), then run this again."
+        [ -z "$there" ] || fail "GitHub has $release_branch from an earlier run, made before main changed. Delete it there (git push origin --delete $release_branch), discard the version this run set (git checkout -- .), then run this again."
         # Back on main before anything goes to GitHub: if a step after this fails, this can be run again as it is.
         git checkout --quiet -B "$release_branch"
         git add -A

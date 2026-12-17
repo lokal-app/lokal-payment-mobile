@@ -100,7 +100,30 @@ jobs:
             merge_group) report scripts/check-version-change.sh "$QUEUE_BASE" --each-commit ;;
             *) report scripts/check-version-change.sh "$(git merge-base origin/main HEAD)" ;;
           esac
-          report scripts/check-api-since-release.sh "$(sed -n 's/^version=//p' kmp/sdk/gradle.properties)" --merging
+          version="$(sed -n 's/^version=//p' kmp/sdk/gradle.properties)"
+          report scripts/check-api-since-release.sh "$version" --merging
+
+          # A release is tagged a moment after its pull request merges. Until then the comparison above is with the
+          # release before it, and a change could take away what the new one added. So a final version with no tag,
+          # on main or queued ahead of this change, gets its tag in this checkout alone, at the commit that set it,
+          # and the API is compared with that too. A change isn't made to wait for the real tag: a release that
+          # merged and couldn't go out never gets one, and what puts that right has to merge.
+          case "$GITHUB_EVENT_NAME" in
+            merge_group) ahead="$(git rev-parse HEAD^)" ;;
+            *) ahead="$(git merge-base origin/main HEAD)" ;;
+          esac
+          # Every commit that changed the file, oldest first: the first with a version is the one that set it.
+          commits="$(git log --reverse --first-parent --format=%H "$ahead" -- kmp/sdk/gradle.properties)"
+          untagged=false
+          for commit in $commits; do
+            final="$({ git show "$commit:kmp/sdk/gradle.properties" 2> /dev/null || true; } | sed -n 's/^version=//p')"
+            [[ $final =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+            git rev-parse -q --verify "refs/tags/payment-v$final" > /dev/null && continue
+            echo "Payment $final has no tag yet: comparing the API with ${commit:0:7}, which set that version."
+            git tag "payment-v$final" "$commit"
+            untagged=true
+          done
+          ! $untagged || report scripts/check-api-since-release.sh "$version" --merging
 
       - name: Work out what the change needs
         id: paths

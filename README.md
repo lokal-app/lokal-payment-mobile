@@ -28,7 +28,7 @@ Payment holds no keys and makes no network calls of its own; the gateways' SDKs 
 ## Use it in an app
 
 - A Kotlin Multiplatform app: [`kmp/sdk/docs/integrating-the-sdk.md`](kmp/sdk/docs/integrating-the-sdk.md).
-- An Expo (React Native) app: [`react-native/README.md`](react-native/README.md).
+- An Expo (React Native) app: [`react-native/lokal-payment-expo-sdk/README.md`](react-native/lokal-payment-expo-sdk/README.md).
 
 ## Status
 

@@ -1,6 +1,6 @@
 # Calling Payment from the app
 
-The Kotlin an app writes to start a payment and handle its result, in a Kotlin Multiplatform app with a Compose Multiplatform UI. It assumes the build is set up: see [`integrating-the-sdk.md`](integrating-the-sdk.md), or its checklist, [`host-integration-runbook.md`](host-integration-runbook.md). A React Native app uses the JavaScript API instead: see [`react-native/README.md`](../../../react-native/README.md).
+The Kotlin an app writes to start a payment and handle its result, in a Kotlin Multiplatform app with a Compose Multiplatform UI. It assumes the build is set up: see [`integrating-the-sdk.md`](integrating-the-sdk.md), or its checklist, [`host-integration-runbook.md`](host-integration-runbook.md). A React Native app uses the JavaScript API instead: see [`react-native/lokal-payment-expo-sdk/README.md`](../../../react-native/lokal-payment-expo-sdk/README.md).
 
 The snippets follow the demo app, [`kmp/compose-consumer/`](../../compose-consumer/README.md). Its calls into the SDK are in [`PaymentConsoleState.kt`](../../compose-consumer/composeApp/src/commonMain/kotlin/com/lokalapps/sdk/payment/demo/domain/PaymentConsoleState.kt).
 
