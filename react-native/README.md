@@ -1,5 +1,7 @@
 # Lokal Payment React Native SDK
 
+To use the package in an app, read its own README: [`lokal-payment-expo-sdk/README.md`](./lokal-payment-expo-sdk/README.md), which npm shows too. This one is about how the package works and how to work on it.
+
 This repository packages the Lokal Kotlin Multiplatform payment SDK as an Expo/React Native library, `@lokal-dev/react-native-payment`. Application code uses a JavaScript API; the package's Android and iOS modules translate those calls into the same KMP SDK.
 
 The package builds on [`@lokal-dev/react-native-core`](https://github.com/lokal-app/lokal-core-mobile/blob/main/react-native/lokal-core-expo-sdk/README.md), which holds the app's one Kotlin project and the logger every Lokal SDK writes to. Payment adds its modules to that project through its own Gradle plugin; it has no Kotlin project, framework or logger of its own. Core's README (also installed at `node_modules/@lokal-dev/react-native-core/README.md`) explains the host mechanics (the project template, the Android include, the iOS framework build, the scheme pre-action). The documents here cover what Payment adds on top.
@@ -30,13 +32,13 @@ npm install @lokal-dev/react-native-core@1.0.0-rc.5 @lokal-dev/react-native-paym
 
 Payment's Kotlin libraries are built on one Core version: Core `1.0.0-rc.5`, for the source in this repo. A newer Core of the same line (`1.x`) works too. With an older Core, or one on another line, the build stops and names the version to use.
 
-`<version>` is the first release of `@lokal-dev/react-native-payment`. It isn't out yet. The releases so far, `0.1.0-alpha.5` and earlier, are another package: `@lokal-app/react-native-payment` on GitHub Packages, built on the old `@lokal-app/react-native-core`. Until the first release, install Payment from this repo (see [Testing a local SDK build](#testing-a-local-sdk-build)).
+`<version>` is a release of `@lokal-dev/react-native-payment`. Until 1.0.0 is out the releases are candidates, and the newest is npm's `next`. `0.1.0-alpha.5` and earlier are another package: `@lokal-app/react-native-payment` on GitHub Packages, built on the old `@lokal-app/react-native-core`.
 
 ### Versions
 
 | Payment | Built on Core |
 |---|---|
-| The source here, not released yet | `1.0.0-rc.5` (`@lokal-dev/react-native-core`) |
+| `1.0.0-rc.1` to `1.0.0-rc.3` | `1.0.0-rc.5` (`@lokal-dev/react-native-core`) |
 | `0.1.0-alpha.5` (`@lokal-app/react-native-payment`, as are the rows below) | `0.1.0-alpha.4` (`@lokal-app/react-native-core`, as are the rows below) |
 | `0.1.0-alpha.4` | `0.1.0-alpha.3` |
 | `0.1.0-alpha.3` | `0.1.0-alpha.3` |

@@ -1,6 +1,6 @@
 # Using Payment in a Kotlin Multiplatform app
 
-This guide adds Payment to a Kotlin Multiplatform app whose UI is Compose Multiplatform, on Android and iOS. An Expo (React Native) app uses the package instead: see [`react-native/README.md`](../../../react-native/README.md).
+This guide adds Payment to a Kotlin Multiplatform app whose UI is Compose Multiplatform, on Android and iOS. An Expo (React Native) app uses the package instead: see [`react-native/lokal-payment-expo-sdk/README.md`](../../../react-native/lokal-payment-expo-sdk/README.md).
 
 Three pages cover a Kotlin Multiplatform app:
 

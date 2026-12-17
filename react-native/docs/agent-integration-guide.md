@@ -54,13 +54,13 @@ npm install @lokal-dev/react-native-core@1.0.0-rc.5 @lokal-dev/react-native-paym
 
 Payment's Kotlin libraries are built against one Core version, so install the Core version that matches Payment. For the source in this repo that is Core `1.0.0-rc.5`.
 
-`<version>` is the first release of `@lokal-dev/react-native-payment`. It isn't out yet. The releases so far, `0.1.0-alpha.5` and earlier, are another package: `@lokal-app/react-native-payment` on GitHub Packages, built on the old `@lokal-app/react-native-core`. Wait for that release; the table below will name it. This guide has no route for installing from source.
+`<version>` is a release of `@lokal-dev/react-native-payment`. Until 1.0.0 is out the releases are candidates, and `npm view @lokal-dev/react-native-payment@next version` prints the newest. `0.1.0-alpha.5` and earlier are another package: `@lokal-app/react-native-payment` on GitHub Packages, built on the old `@lokal-app/react-native-core`. This guide has no route for installing from source.
 
 ### Versions
 
 | Payment | Core |
 |---|---|
-| The source here, not released yet | `1.0.0-rc.5` (`@lokal-dev/react-native-core`) |
+| `1.0.0-rc.1` to `1.0.0-rc.3` | `1.0.0-rc.5` (`@lokal-dev/react-native-core`) |
 | `0.1.0-alpha.5` (`@lokal-app/react-native-payment`, as are the rows below) | `0.1.0-alpha.4` (`@lokal-app/react-native-core`, as are the rows below) |
 | `0.1.0-alpha.4` | `0.1.0-alpha.3` |
 | `0.1.0-alpha.3` | `0.1.0-alpha.3` |

@@ -2,7 +2,7 @@
 
 The steps that add Payment to a Kotlin Multiplatform app, one edit at a time, for a person or a tool to follow in the app's own repository. Each step says what to change and how to tell it's done.
 
-[`integrating-the-sdk.md`](integrating-the-sdk.md) explains why each step exists and what the build generates. [`host-glue-code.md`](host-glue-code.md) has the Kotlin that calls the SDK. An Expo (React Native) app follows [`react-native/README.md`](../../../react-native/README.md) instead.
+[`integrating-the-sdk.md`](integrating-the-sdk.md) explains why each step exists and what the build generates. [`host-glue-code.md`](host-glue-code.md) has the Kotlin that calls the SDK. An Expo (React Native) app follows [`react-native/lokal-payment-expo-sdk/README.md`](../../../react-native/lokal-payment-expo-sdk/README.md) instead.
 
 Every snippet comes from the demo app, [`kmp/compose-consumer/`](../../compose-consumer/README.md), which is a working integration. When a step is unclear, read the same file there.
 
