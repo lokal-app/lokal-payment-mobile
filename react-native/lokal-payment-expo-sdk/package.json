@@ -1,6 +1,18 @@
 {
   "name": "@lokal-dev/react-native-payment",
   "version": "1.0.0-rc.5",
+  "description": "Payments for Expo (React Native) apps on Android and iOS: Razorpay, UPI intent, Juspay, web checkout and in-app purchase behind one call.",
+  "keywords": [
+    "expo",
+    "react-native",
+    "android",
+    "ios",
+    "payments",
+    "razorpay",
+    "upi",
+    "juspay",
+    "in-app-purchase"
+  ],
   "license": "Apache-2.0",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
