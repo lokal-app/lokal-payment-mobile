@@ -28,7 +28,8 @@ catalog="$package/../../kmp/sdk/gradle/libs.versions.toml"
 MAVEN_REPOSITORY='https://maven.getlokalapp.com'
 GATEWAYS='["razorpay_checkout", "razorpay_custom_ui", "upi_intent", "web_checkout", "native_iap"]'
 
-major() { node -p "(/\\d+/.exec(require('$1').$2) || [])[0] || ''"; }
+# The file's path goes to Node as an argument: in the script's text, a quote in a folder's name would end the string.
+major() { node -p "(/\\d+/.exec(require(process.argv[1]).$2) || [])[0] || ''" "$1"; }
 
 usage() { echo "usage: scripts/check-expo-sdks.sh [--lowest | --newest | <sdk>...]" >&2; exit 2; }
 
@@ -52,7 +53,7 @@ else
   esac
 fi
 
-payment="$(node -p "require('$package/package.json').version")"
+payment="$(node -p "require(process.argv[1]).version" "$package/package.json")"
 # The Core that Payment is built on: its package is installed beside Payment's, at that version.
 core="$(sed -n 's/^lokal-core-sdk = "\(.*\)"$/\1/p' "$catalog")"
 [ -n "$core" ] || { echo "$catalog doesn't name the Core version Payment builds on (lokal-core-sdk)." >&2; exit 1; }
