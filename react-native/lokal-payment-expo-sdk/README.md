@@ -184,7 +184,7 @@ Each payment ends with exactly one of these:
 
 **When no result arrives,** ask your backend for the order's state by `payment_order_id`. That happens when the system closed the app during the payment, or when JS reloaded and nobody was listening.
 
-Failure codes the SDK sets itself. Any other code is the gateway's own:
+The main failure codes the SDK sets itself. Most others are the gateway's own:
 
 | `code` | When |
 |---|---|
@@ -192,7 +192,11 @@ Failure codes the SDK sets itself. Any other code is the gateway's own:
 | `unsupported_platform` | The gateway doesn't work on this platform. |
 | `bad_gateway_config` | `gateway_checkout_config` isn't what the gateway expects. |
 | `juspay_not_initialized` | `juspayConfigure()` hasn't been called. |
-| `juspay_initiate_failed` | Juspay couldn't start with the payload it was given. |
+| `initiate_failed` | The payment was waiting for Juspay to start, and the start failed or got no answer for 30 seconds. |
+| `juspay_initiate_failed` | The payment was made after Juspay's last start had failed. |
+| `juspay_activity_unavailable` | Android: there was no suitable screen for Juspay to open on. |
+| `payment_flow_failed` | The gateway's code failed unexpectedly. |
+| `gateway_flow_completed_without_result` | The gateway ended without reporting a result. |
 
 ## Which gateways can pay now
 
@@ -222,7 +226,7 @@ Then configure Juspay once, early, with the payload your backend gives for it:
 await LokalPayment.juspayConfigure(initPayload);
 ```
 
-Juspay starts in the background after this call, and a payment made meanwhile waits for it. If Juspay can't start, or gives no answer for 30 seconds, `gatewayStatus()` lists it as unavailable with `juspay_initiate_failed`. Call `juspayConfigure()` again to retry. The call rejects with `gateway_not_included` when `juspay` isn't in `gateways`.
+Juspay starts in the background after this call, and a payment made meanwhile waits for it. If Juspay can't start, or gives no answer for 30 seconds, `gatewayStatus()` lists it as unavailable with `juspay_initiate_failed`. Call `juspayConfigure()` again to retry. That call resolves before Juspay has started, so check `gatewayStatus()` again later, such as when the payment screen opens. The call rejects with `gateway_not_included` when `juspay` isn't in `gateways`.
 
 ## UPI apps on the phone
 

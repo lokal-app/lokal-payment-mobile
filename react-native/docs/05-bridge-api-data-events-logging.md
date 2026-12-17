@@ -36,7 +36,7 @@ A payment's result works the same way: each terminal event already carries `resu
 - Call it once, at startup or after login, with the backend's initiate payload.
 - Repeat calls are safe. They replace the cached init payload, and start HyperSDK again only when it isn't running, such as after its last initiate failed.
 - `tenantId` is taken from the first call only. Later values are ignored.
-- The Promise resolving means the payload was accepted, not that HyperSDK is ready: initiation continues in the background, and on Android it waits for a visible Activity. A `pay()` made meanwhile is queued behind it. `gatewayStatus()` lists Juspay as available from this point, until an initiate fails or gets no answer for 30 seconds. Juspay is then unavailable with `juspay_initiate_failed`, until a later `juspayConfigure()` succeeds.
+- The Promise resolving means the payload was accepted, not that HyperSDK is ready: initiation continues in the background, and on Android it waits for a visible Activity. A `pay()` made meanwhile is queued behind it. After the first call, `gatewayStatus()` lists Juspay as available, until an initiate fails or gets no answer for 30 seconds. Juspay is then unavailable with `juspay_initiate_failed`, until a later initiate succeeds. Calling `juspayConfigure()` again starts one, and its Promise resolves before that initiate ends, so read `gatewayStatus()` again later.
 
 ## 2. Data boundary strategy
 
