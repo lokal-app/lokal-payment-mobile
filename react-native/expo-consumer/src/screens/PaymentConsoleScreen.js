@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -46,6 +48,7 @@ export function PaymentConsoleScreen({
   paymentInFlight,
   paymentOrderInputs,
   sdkLogs,
+  upiAppIcons,
   upiApps,
   upiAppsJson,
   upiAppsJsonError,
@@ -56,6 +59,10 @@ export function PaymentConsoleScreen({
   const readyGatewayCount = gatewayReport?.available?.length ?? 0;
   const latestEvents = events.slice().reverse();
   const latestSdkLogs = sdkLogs.slice().reverse();
+  // The icons that didn't load, by package: the file is in the app's cache, which the system may clear. Each scan
+  // gives a new map of icons, even one with the same URIs, and so starts with none failed.
+  const [failedUpiAppIcons, setFailedUpiAppIcons] = useState({});
+  useEffect(() => setFailedUpiAppIcons({}), [upiAppIcons]);
 
   return (
     <View style={styles.screen}>
@@ -242,8 +249,23 @@ export function PaymentConsoleScreen({
           {upiAppsState === 'loaded' && upiApps.length === 0 ? <Text style={styles.emptyCopy}>No UPI apps were detected.</Text> : null}
           {upiApps.map((app, index) => (
             <View key={app.packageName ?? app.urlScheme ?? index} style={styles.upiAppRow}>
-              <Text style={styles.upiAppName}>{app.displayName}</Text>
-              <Text selectable style={styles.upiAppMeta}>{app.packageName ?? 'no package'} · {app.urlScheme ?? 'no URL scheme'}</Text>
+              {/* LokalPayment.upiAppIcon(): the app's own icon on Android. Without one, as on iOS, its first letter. */}
+              {upiAppIcons[app.packageName] && !failedUpiAppIcons[app.packageName] ? (
+                <Image
+                  source={{ uri: upiAppIcons[app.packageName] }}
+                  style={styles.upiAppIcon}
+                  onError={() => setFailedUpiAppIcons((failed) => ({ ...failed, [app.packageName]: true }))}
+                />
+              ) : (
+                <View style={[styles.upiAppIcon, styles.upiAppMonogram]}>
+                  {/* The first character whole: a name can start with one that is two UTF-16 units, as an emoji is. */}
+                  <Text style={styles.upiAppMonogramText}>{(Array.from(app.displayName)[0] ?? '').toUpperCase()}</Text>
+                </View>
+              )}
+              <View style={styles.upiAppText}>
+                <Text style={styles.upiAppName}>{app.displayName}</Text>
+                <Text selectable style={styles.upiAppMeta}>{app.packageName ?? 'no package'} · {app.urlScheme ?? 'no URL scheme'} · {app.supports.join(' + ')}</Text>
+              </View>
             </View>
           ))}
           <RawResponsePanel
@@ -365,7 +387,11 @@ const styles = StyleSheet.create({
   operationState: { color: palette.blue, fontSize: 12, fontWeight: '700' },
   emptyCopy: { marginTop: 12, color: palette.muted, fontSize: 13, lineHeight: 19 },
   inlineError: { marginTop: 12, color: palette.red, fontSize: 12, lineHeight: 18, fontWeight: '600' },
-  upiAppRow: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: palette.line },
+  upiAppRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: palette.line },
+  upiAppIcon: { width: 40, height: 40, borderRadius: 9 },
+  upiAppMonogram: { alignItems: 'center', justifyContent: 'center', backgroundColor: palette.blueSoft },
+  upiAppMonogramText: { color: palette.blue, fontSize: 16, fontWeight: '700' },
+  upiAppText: { flex: 1 },
   upiAppName: { color: palette.ink, fontSize: 14, fontWeight: '700' },
   upiAppMeta: { marginTop: 3, color: palette.muted, fontSize: 11 },
   eventSection: { backgroundColor: '#FBFCFE' },

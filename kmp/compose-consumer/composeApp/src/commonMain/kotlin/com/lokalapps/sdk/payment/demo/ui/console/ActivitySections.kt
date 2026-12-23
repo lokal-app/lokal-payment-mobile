@@ -1,6 +1,9 @@
 package com.lokalapps.sdk.payment.demo
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +17,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -23,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lokalapps.sdk.payment.model.LokalPaymentEvent
 import com.lokalapps.sdk.payment.upi.UpiApp
+import com.lokalapps.sdk.payment.upi.loadIconPng
+import org.jetbrains.compose.resources.decodeToImageBitmap
 
 @Composable
 internal fun CurrentOperationSection(state: PaymentConsoleState) {
@@ -151,27 +159,67 @@ internal fun InstalledUpiAppsSection(state: PaymentConsoleState) {
 
 @Composable
 private fun UpiAppRow(app: UpiApp) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp),
-    ) {
-        Text(
-            text = app.displayName,
-            color = ConsoleColors.Ink,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        SelectionContainer {
-            Text(
-                text = "${app.packageName ?: "no package"} · ${app.urlScheme ?: "no URL scheme"}" +
-                    " · ${app.supports.joinToString(" + ") { it.host }}",
-                modifier = Modifier.padding(top = 3.dp, bottom = 12.dp),
-                color = ConsoleColors.Muted,
-                fontSize = 11.sp,
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            UpiAppIcon(
+                app = app,
+                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(9.dp)),
             )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = app.displayName,
+                    color = ConsoleColors.Ink,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                SelectionContainer {
+                    Text(
+                        text = "${app.packageName ?: "no package"} · ${app.urlScheme ?: "no URL scheme"}" +
+                            " · ${app.supports.joinToString(" + ") { it.host }}",
+                        modifier = Modifier.padding(top = 3.dp),
+                        color = ConsoleColors.Muted,
+                        fontSize = 11.sp,
+                    )
+                }
+            }
         }
         HorizontalDivider(color = ConsoleColors.Line)
+    }
+}
+
+/**
+ * The icon beside a UPI app, from the SDK's `UpiApp.loadIconPng()`: the app's own launcher icon on
+ * Android. Where the SDK has none to give, which is every app on iOS, it is [UpiAppMonogram].
+ */
+@Composable
+private fun UpiAppIcon(app: UpiApp, modifier: Modifier) {
+    val icon = remember(app.packageName) {
+        runCatching { app.loadIconPng()?.decodeToImageBitmap() }.getOrNull()
+    }
+    if (icon != null) {
+        Image(bitmap = icon, contentDescription = null, modifier = modifier)
+    } else {
+        UpiAppMonogram(app, modifier)
+    }
+}
+
+/** The first letter of the app's name on a tile: what stands in where there is no icon to show. */
+@Composable
+private fun UpiAppMonogram(app: UpiApp, modifier: Modifier) {
+    Box(
+        modifier = modifier.background(ConsoleColors.BlueSoft),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = app.displayName.firstCharacter().uppercase(),
+            color = ConsoleColors.Blue,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
@@ -300,4 +348,13 @@ private fun StreamRow(
             )
         }
     }
+}
+
+/**
+ * The first character of a name, whole: one that takes two UTF-16 units, as an emoji does, comes
+ * as both, where `take(1)` would cut it in half. Empty for an empty name.
+ */
+private fun String.firstCharacter(): String {
+    val isPair = length > 1 && this[0].isHighSurrogate() && this[1].isLowSurrogate()
+    return take(if (isPair) 2 else 1)
 }

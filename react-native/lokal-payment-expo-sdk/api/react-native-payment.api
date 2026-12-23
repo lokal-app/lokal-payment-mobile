@@ -61,6 +61,7 @@ payment member LokalPayment.installedUpiApps(): Promise<UpiApp[]>
 payment member LokalPayment.installedUpiAppsJson(): Promise<UpiAppJson[]>
 payment member LokalPayment.juspayConfigure(initPayload: Record<string, unknown>, tenantId?: string | null): Promise<void>
 payment member LokalPayment.pay(order: PaymentOrder): Promise<string>
+payment member LokalPayment.upiAppIcon(app: UpiApp | UpiAppJson): Promise<string | null>
 payment type AvailableGateway
 payment type AvailableGatewayJson
 payment type CancelReason

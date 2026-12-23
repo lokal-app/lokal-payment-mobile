@@ -28,6 +28,7 @@ export default function App() {
   const paymentInFlightRef = useRef(false);
   const paymentStartPendingRef = useRef(false);
   const earlyTerminalEventsRef = useRef(new Map());
+  const upiScanRef = useRef(0);
   const [juspayConfigureInput, setJuspayConfigureInput] = useState(DEFAULT_JUSPAY_CONFIGURE_JSON);
   const [paymentOrderInputs, setPaymentOrderInputs] = useState(
     () => ({ ...DEFAULT_PAYMENT_ORDER_JSON }),
@@ -56,6 +57,7 @@ export default function App() {
   const [upiAppsJson, setUpiAppsJson] = useState(null);
   const [upiAppsJsonError, setUpiAppsJsonError] = useState(null);
   const [upiAppsError, setUpiAppsError] = useState(null);
+  const [upiAppIcons, setUpiAppIcons] = useState({});
   const [hostConsumesBack, setHostConsumesBack] = useState(false);
   const [hostBackPressCount, setHostBackPressCount] = useState(0);
 
@@ -176,6 +178,9 @@ export default function App() {
   };
 
   const loadInstalledUpiApps = async () => {
+    // The button is free again once the list is in, while the icons are still loading. A scan started then is
+    // the one whose icons count, so an earlier scan's icons are dropped when they arrive after it began.
+    const scan = ++upiScanRef.current;
     setUpiAppsState('loading');
     setUpiAppsError(null);
     setUpiAppsJson(null);
@@ -186,9 +191,17 @@ export default function App() {
     } catch (error) {
       setUpiAppsJsonError(describeError(error));
     }
+    setUpiAppIcons({});
     try {
-      setUpiApps(await LokalPayment.installedUpiApps());
+      const apps = await LokalPayment.installedUpiApps();
+      setUpiApps(apps);
       setUpiAppsState('loaded');
+      // The icons come after the list, one call an app. An app without one (every app on iOS) keeps its letter.
+      const icons = await Promise.all(apps.map((app) => LokalPayment.upiAppIcon(app).catch(() => null)));
+      if (scan !== upiScanRef.current) return;
+      setUpiAppIcons(Object.fromEntries(
+        apps.flatMap((app, index) => (app.packageName && icons[index] ? [[app.packageName, icons[index]]] : [])),
+      ));
     } catch (error) {
       setUpiAppsError(describeError(error));
       setUpiAppsState('failed');
@@ -347,6 +360,7 @@ export default function App() {
                 paymentInFlight={paymentInFlight}
                 paymentOrderInputs={paymentOrderInputs}
                 sdkLogs={sdkLogs}
+                upiAppIcons={upiAppIcons}
                 upiApps={upiApps}
                 upiAppsJson={upiAppsJson}
                 upiAppsJsonError={upiAppsJsonError}

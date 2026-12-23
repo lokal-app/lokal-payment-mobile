@@ -44,6 +44,17 @@ const LokalPayment = {
     return JSON.parse(await nativeModule.installedUpiAppsJson());
   },
 
+  // The entry's name and what identifies it cross, and native code makes the Kotlin SDK's UpiApp of them, which
+  // finds the icon. Its supported actions have no part in that and stay behind. Each property is read under
+  // either key, so an entry of installedUpiApps() or of installedUpiAppsJson() can be passed.
+  upiAppIcon(app) {
+    return nativeModule.upiAppIcon(
+      app?.displayName ?? app?.display_name ?? '',
+      app?.packageName ?? app?.package_name ?? null,
+      app?.urlScheme ?? app?.url_scheme ?? null,
+    );
+  },
+
   juspayConfigure(initPayload, tenantId = null) {
     return nativeModule.juspayConfigure(bridgeJsonText(initPayload), tenantId);
   },

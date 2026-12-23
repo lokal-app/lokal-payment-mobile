@@ -10,6 +10,7 @@ import com.lokalapps.sdk.payment.model.LokalPaymentEvent
 import com.lokalapps.sdk.payment.model.PaymentGatewayEvent
 import com.lokalapps.sdk.payment.model.UnavailableGateway
 import com.lokalapps.sdk.payment.upi.UpiApp
+import com.lokalapps.sdk.payment.upi.iconFileUri
 import com.lokalapps.sdk.payment.upi.toJsonArray
 import com.lokalapps.sdk.core.reactnative.json.toBridgeMap
 import expo.modules.kotlin.exception.CodedException
@@ -136,6 +137,15 @@ class LokalPaymentModule : Module() {
 
         AsyncFunction("installedUpiAppsJson") {
             LokalPaymentSdk.installedUpiApps().toJsonArray().toString()
+        }
+
+        // An image can't cross the bridge, so what crosses is the address of one: the SDK writes the icon to the
+        // app's cache and gives the file's URI. The app is made from the entry JS sent and isn't looked up among
+        // the installed ones again: the SDK itself gives an icon only for a package that is a UPI app. What the
+        // app supports has no part in finding its icon, so it doesn't cross and is left empty.
+        AsyncFunction("upiAppIcon") { displayName: String, packageName: String?, urlScheme: String? ->
+            UpiApp(displayName = displayName, packageName = packageName, urlScheme = urlScheme, supports = emptyList())
+                .iconFileUri()
         }
 
         AsyncFunction("juspayConfigure") { initPayloadJson: String, tenantId: String? ->
