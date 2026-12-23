@@ -15,9 +15,10 @@
 # is where Expo's template changed last.
 #
 # The framework is built from Payment's Kotlin libraries at the package's version: from Maven Local when this
-# computer has them there (./gradlew publishToMavenLocal, from kmp/sdk), else from Lokal's Maven repository. Before
-# a version is released it's in neither on a CI runner, and a Linux machine can't build for iOS: in both cases iOS
-# is left out, with a line that says so.
+# computer has them there (./gradlew publishToMavenLocal, from kmp/sdk), else from Lokal's Maven repository. CI
+# publishes them to Maven Local first (.github/workflows/ci.yml, the expo job), so there the check is of the
+# libraries the tree makes, beside the Core it names. A version that is in neither place can't be built for iOS,
+# and neither can anything on a Linux machine: in both cases iOS is left out, with a line that says so.
 #
 # Adapted from Lokal Core's script of the same name. Juspay is left out of the app's gateways: it needs a client id.
 set -euo pipefail
