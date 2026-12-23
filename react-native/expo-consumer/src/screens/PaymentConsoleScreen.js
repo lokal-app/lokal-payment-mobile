@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -46,6 +47,7 @@ export function PaymentConsoleScreen({
   paymentInFlight,
   paymentOrderInputs,
   sdkLogs,
+  upiAppIcons,
   upiApps,
   upiAppsJson,
   upiAppsJsonError,
@@ -242,8 +244,18 @@ export function PaymentConsoleScreen({
           {upiAppsState === 'loaded' && upiApps.length === 0 ? <Text style={styles.emptyCopy}>No UPI apps were detected.</Text> : null}
           {upiApps.map((app, index) => (
             <View key={app.packageName ?? app.urlScheme ?? index} style={styles.upiAppRow}>
-              <Text style={styles.upiAppName}>{app.displayName}</Text>
-              <Text selectable style={styles.upiAppMeta}>{app.packageName ?? 'no package'} · {app.urlScheme ?? 'no URL scheme'}</Text>
+              {/* LokalPayment.upiAppIcon(): the app's own icon on Android. Without one, as on iOS, its first letter. */}
+              {upiAppIcons[app.packageName] ? (
+                <Image source={{ uri: upiAppIcons[app.packageName] }} style={styles.upiAppIcon} />
+              ) : (
+                <View style={[styles.upiAppIcon, styles.upiAppMonogram]}>
+                  <Text style={styles.upiAppMonogramText}>{app.displayName.slice(0, 1).toUpperCase()}</Text>
+                </View>
+              )}
+              <View style={styles.upiAppText}>
+                <Text style={styles.upiAppName}>{app.displayName}</Text>
+                <Text selectable style={styles.upiAppMeta}>{app.packageName ?? 'no package'} · {app.urlScheme ?? 'no URL scheme'} · {app.supports.join(' + ')}</Text>
+              </View>
             </View>
           ))}
           <RawResponsePanel
@@ -365,7 +377,11 @@ const styles = StyleSheet.create({
   operationState: { color: palette.blue, fontSize: 12, fontWeight: '700' },
   emptyCopy: { marginTop: 12, color: palette.muted, fontSize: 13, lineHeight: 19 },
   inlineError: { marginTop: 12, color: palette.red, fontSize: 12, lineHeight: 18, fontWeight: '600' },
-  upiAppRow: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: palette.line },
+  upiAppRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: palette.line },
+  upiAppIcon: { width: 40, height: 40, borderRadius: 9 },
+  upiAppMonogram: { alignItems: 'center', justifyContent: 'center', backgroundColor: palette.blueSoft },
+  upiAppMonogramText: { color: palette.blue, fontSize: 16, fontWeight: '700' },
+  upiAppText: { flex: 1 },
   upiAppName: { color: palette.ink, fontSize: 14, fontWeight: '700' },
   upiAppMeta: { marginTop: 3, color: palette.muted, fontSize: 11 },
   eventSection: { backgroundColor: '#FBFCFE' },

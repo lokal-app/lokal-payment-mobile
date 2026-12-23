@@ -153,6 +153,13 @@ export declare const LokalPayment: {
    * keeps. The Kotlin SDK's `List<UpiApp>.toJsonArray()` makes it, in native code.
    */
   installedUpiAppsJson(): Promise<UpiAppJson[]>;
+  /**
+   * The app's launcher icon, for a list of UPI apps the app draws itself: the `file://` URI of a PNG in the app's
+   * cache, for an `<Image>`'s `source.uri`. Takes an entry of `installedUpiApps()` or of `installedUpiAppsJson()`.
+   * Android only: it resolves with `null` on iOS, which can't read another app's icon, and when the app is no
+   * longer installed.
+   */
+  upiAppIcon(app: UpiApp | UpiAppJson): Promise<string | null>;
   juspayConfigure(
     initPayload: Record<string, unknown>,
     tenantId?: string | null,

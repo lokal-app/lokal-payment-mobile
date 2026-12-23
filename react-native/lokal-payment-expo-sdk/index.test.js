@@ -47,6 +47,34 @@ test('gatewayStatusJson and installedUpiAppsJson give the native JSON text, pars
   assert.deepEqual(await LokalPayment.installedUpiAppsJson(), apps);
 });
 
+// The entry's name and what identifies it cross, for native code to make the Kotlin SDK's UpiApp of, whichever
+// shape the entry came in. Its supported actions don't: they have no part in finding an icon.
+test('upiAppIcon passes the name, package and URL scheme of the entry, from either shape', async () => {
+  const asked = [];
+  const { LokalPayment } = loadIndex({
+    upiAppIcon: async (...sent) => {
+      const [, packageName] = sent;
+      asked.push(sent);
+      return packageName && `file:///cache/${packageName}.png`;
+    },
+  });
+  const android = { displayName: 'Demo Pay', packageName: 'com.example.demopay', urlScheme: null, supports: ['pay'] };
+  const ios = { displayName: 'Demo Pay', packageName: null, urlScheme: 'demopay://', supports: ['pay', 'mandate'] };
+  // An entry of installedUpiAppsJson() names them with the backend's keys.
+  const androidJson = { display_name: 'Demo Pay', package_name: 'com.example.demopay', url_scheme: null, supports: ['pay'] };
+  const iosJson = { display_name: 'Demo Pay', package_name: null, url_scheme: 'demopay://', supports: ['pay', 'mandate'] };
+  assert.equal(await LokalPayment.upiAppIcon(android), 'file:///cache/com.example.demopay.png');
+  assert.equal(await LokalPayment.upiAppIcon(ios), null);
+  assert.equal(await LokalPayment.upiAppIcon(androidJson), 'file:///cache/com.example.demopay.png');
+  assert.equal(await LokalPayment.upiAppIcon(iosJson), null);
+  assert.deepEqual(asked, [
+    ['Demo Pay', 'com.example.demopay', null],
+    ['Demo Pay', null, 'demopay://'],
+    ['Demo Pay', 'com.example.demopay', null],
+    ['Demo Pay', null, 'demopay://'],
+  ]);
+});
+
 // The types are written by hand, so these hold their keys to the Kotlin SDK's.
 test('the types name the same keys and actions as the Kotlin SDK', () => {
   assert.deepEqual(keysOfType('UpiApp'), kotlinFields.map(({ property }) => property));

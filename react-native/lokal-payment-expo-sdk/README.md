@@ -237,6 +237,15 @@ const apps = await LokalPayment.installedUpiApps();
 
 Android finds every UPI app. iOS can't list apps, so there the SDK checks for the UPI apps it knows.
 
+To show an app's icon in your own list, use `upiAppIcon()`:
+
+```tsx
+const uri = await LokalPayment.upiAppIcon(apps[0]); // 'file:///…/com.phonepe.app.png', or null
+{uri && <Image source={{ uri }} style={{ width: 48, height: 48 }} />}
+```
+
+It takes an entry of `installedUpiApps()` or of `installedUpiAppsJson()`, and resolves with the app's launcher icon, as a PNG in your app's cache. That's Android only: iOS can't read another app's icon, so it resolves with `null` there and you show logos of your own.
+
 To send the list to your backend, use `installedUpiAppsJson()`. An entry of it can go back unchanged in `allowed_apps`, in a UPI intent order's config, to choose which apps the user is offered.
 
 ## Logs

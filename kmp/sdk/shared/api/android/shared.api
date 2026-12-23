@@ -338,6 +338,12 @@ public final class com/lokalapps/sdk/payment/upi/UpiApp$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class com/lokalapps/sdk/payment/upi/UpiAppIcon_androidKt {
+	public static final fun iconFileUri (Lcom/lokalapps/sdk/payment/upi/UpiApp;)Ljava/lang/String;
+	public static final fun loadIcon (Lcom/lokalapps/sdk/payment/upi/UpiApp;)Landroid/graphics/drawable/Drawable;
+	public static final fun loadIconPng (Lcom/lokalapps/sdk/payment/upi/UpiApp;)[B
+}
+
 public final class com/lokalapps/sdk/payment/upi/UpiAppKt {
 	public static final fun toJsonArray (Ljava/util/List;)Lkotlinx/serialization/json/JsonArray;
 }

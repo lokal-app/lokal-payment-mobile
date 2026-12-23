@@ -39,5 +39,6 @@ The `0.1.0-alpha` versions had other names and were not public. An app on one ch
 Also new since the alphas:
 
 - `LokalPayment.installedUpiAppsJson()` in the React Native package gives the installed UPI apps with the backend's keys, as `List<UpiApp>.toJsonArray()` does in Kotlin.
+- A UPI app's launcher icon, for an app that draws its own list: `UpiApp.loadIconPng()` (PNG bytes) and `UpiApp.iconFileUri()` (a PNG file's `file://` URI) in Kotlin, with `UpiApp.loadIcon()` (a `Drawable`) for Android code, and `LokalPayment.upiAppIcon(app)` in the React Native package, which gives the file's URI. Android has the icon. iOS can't read another app's, so each gives `null` there.
 - An app that uses Payment's Kotlin API gets `kotlinx.serialization` and `kotlinx.coroutines` with it, since their types are in that API.
 - A React Native app built without the package's native module says so when it starts.

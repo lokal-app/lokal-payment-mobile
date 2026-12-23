@@ -227,9 +227,18 @@ public final class LokalPaymentModule: Module {
     }
 
     AsyncFunction("installedUpiAppsJson") { () -> String in
-      // Kotlin's JsonArray reaches Swift as an array of its elements. Each one's description is its JSON text.
-      let apps = UpiAppKt.toJsonArray(LokalPaymentSdk.shared.installedUpiApps())
-      return "[" + apps.map { $0.description }.joined(separator: ",") + "]"
+      // Kotlin's JsonArray reaches Swift as an array typed by its elements, and reading one under that type aborts
+      // the app: each is a JsonObject, which Swift sees as a dictionary (see BridgeJson). Held as an NSArray it is
+      // never read here: it goes back to Kotlin as it came, and Kotlin writes the text.
+      let apps = UpiAppKt.toJsonArray(LokalPaymentSdk.shared.installedUpiApps()) as NSArray
+      return try BridgeJson.text(from: BridgeJson.value(fromKotlin: apps))
+    }
+
+    // The SDK decides whether there is an icon: none on iOS today, which can't read another app's. The app is
+    // made from the entry JS sent and isn't looked up: that would probe every known URL scheme again. What the
+    // app supports has no part in finding its icon, so it doesn't cross and is left empty.
+    AsyncFunction("upiAppIcon") { (displayName: String, packageName: String?, urlScheme: String?) -> String? in
+      UpiApp(displayName: displayName, packageName: packageName, urlScheme: urlScheme, supports: []).iconFileUri()
     }
 
     AsyncFunction("juspayConfigure") { (initPayloadJson: String, tenantId: String?) in

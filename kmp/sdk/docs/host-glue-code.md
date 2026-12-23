@@ -288,6 +288,22 @@ val forBackend: JsonArray = apps.toJsonArray()
 - **iOS** can't list apps. It checks a fixed list of known UPI apps, and finds one only when the app's `Info.plist` lists its URL scheme under `LSApplicationQueriesSchemes`. The build adds those schemes when `infoPlist` is set ([the guide](integrating-the-sdk.md#upi-apps-on-ios)).
 - **An empty list** means no UPI app was found, or that it couldn't look.
 
+For an app that draws its own list, a `UpiApp` gives its launcher icon three ways:
+
+| Call | From | Gives |
+|---|---|---|
+| `loadIconPng()` | Shared code | The icon as the bytes of a square PNG |
+| `iconFileUri()` | Shared code | That PNG written to the app's cache, as the file's `file://` URI |
+| `loadIcon()` | Android code only | The icon as a `Drawable` |
+
+```kotlin
+import com.lokalapps.sdk.payment.upi.loadIconPng
+
+val png: ByteArray? = apps.firstOrNull()?.loadIconPng()
+```
+
+Each is null when there is no icon to give. That is always so on iOS, which can't read another app's icon: an app shows logos of its own there. On Android it is null for an app that is no longer installed, and for a package that isn't a UPI app. The icon isn't a property of `UpiApp`, so the list that goes to the backend carries no image.
+
 `List<UpiApp>.toJsonArray()` gives the list with the JSON keys above, to send to the backend as it is:
 
 ```json

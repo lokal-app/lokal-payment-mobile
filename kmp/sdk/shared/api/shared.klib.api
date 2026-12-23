@@ -378,6 +378,8 @@ final object com.lokalapps.sdk.payment/LokalPaymentSdk { // com.lokalapps.sdk.pa
 }
 
 final fun (com.lokalapps.sdk.payment.model/PaymentGatewayEvent.PaymentResult).com.lokalapps.sdk.payment.model/describeForLog(): kotlin/String // com.lokalapps.sdk.payment.model/describeForLog|describeForLog@com.lokalapps.sdk.payment.model.PaymentGatewayEvent.PaymentResult(){}[0]
+final fun (com.lokalapps.sdk.payment.upi/UpiApp).com.lokalapps.sdk.payment.upi/iconFileUri(): kotlin/String? // com.lokalapps.sdk.payment.upi/iconFileUri|iconFileUri@com.lokalapps.sdk.payment.upi.UpiApp(){}[0]
+final fun (com.lokalapps.sdk.payment.upi/UpiApp).com.lokalapps.sdk.payment.upi/loadIconPng(): kotlin/ByteArray? // com.lokalapps.sdk.payment.upi/loadIconPng|loadIconPng@com.lokalapps.sdk.payment.upi.UpiApp(){}[0]
 final fun (kotlin.collections/List<com.lokalapps.sdk.payment.upi/UpiApp>).com.lokalapps.sdk.payment.upi/toJsonArray(): kotlinx.serialization.json/JsonArray // com.lokalapps.sdk.payment.upi/toJsonArray|toJsonArray@kotlin.collections.List<com.lokalapps.sdk.payment.upi.UpiApp>(){}[0]
 final fun (kotlinx.serialization.json/JsonObject).com.lokalapps.sdk.payment.json/toPlainMap(): kotlin.collections/Map<kotlin/Any?, kotlin/Any?> // com.lokalapps.sdk.payment.json/toPlainMap|toPlainMap@kotlinx.serialization.json.JsonObject(){}[0]
 final inline fun <#A: reified kotlin/Any?> (#A).com.lokalapps.sdk.payment.json/toJsonObject(): kotlinx.serialization.json/JsonObject // com.lokalapps.sdk.payment.json/toJsonObject|toJsonObject@0:0(){0§<kotlin.Any?>}[0]

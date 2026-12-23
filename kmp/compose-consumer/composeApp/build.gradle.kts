@@ -71,6 +71,8 @@ kotlin {
             implementation(compose.foundation)
             implementation(compose.material3)
             implementation(compose.ui)
+            // For decodeToImageBitmap(), which turns the PNG bytes of UpiApp.loadIconPng() into an image.
+            implementation(compose.components.resources)
             implementation(libs.compose.ui.tooling.preview)
         }
         androidMain.dependencies {

@@ -15,6 +15,7 @@ requireNativeModule('LokalPayment')
 | `installedUpiApps()` | `LokalPayment.installedUpiApps` | Return platform-discovered UPI applications |
 | `gatewayStatusJson()` | `LokalPayment.gatewayStatusJson` | The status report as the Kotlin SDK's JSON text, parsed in the package's JS |
 | `installedUpiAppsJson()` | `LokalPayment.installedUpiAppsJson` | The UPI apps as the Kotlin SDK's JSON text, parsed in the package's JS |
+| `upiAppIcon(app)` | `LokalPayment.upiAppIcon` | A UPI app's launcher icon as the `file://` URI of a PNG in the app's cache, for an entry of either UPI app list. The Kotlin SDK's `UpiApp.iconFileUri()` makes it; `null` on iOS |
 | `juspayConfigure(payload, tenantId)` | `LokalPayment.juspayConfigure` | Configure optional Juspay integration on the main queue |
 | `addListener(...)` | `onPaymentEvent` | Observe UI and payment-result events |
 
