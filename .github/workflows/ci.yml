@@ -254,8 +254,10 @@ jobs:
 
   # The package as npm would publish it, installed with Core's in a new app on the lowest Expo SDK it supports (its
   # peerDependencies) and on the newest (the test app's), and prebuilt there. The script says what that shows. Each
-  # has a Mac of its own. Until a version is released its Kotlin libraries aren't in Lokal's Maven repository, and
-  # the script then checks Android only, and says so.
+  # has a Mac of its own.
+  #
+  # The app gets Payment's Kotlin libraries as this tree makes them, published to Maven Local here first: the package
+  # and the libraries are released together from one tree, so that is the pair an app gets from the next release.
   expo:
     needs: changes
     if: needs.changes.outputs.react-native == 'true'
@@ -292,6 +294,16 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # The script takes Payment's Kotlin libraries from Maven Local when they are there, and from Lokal's Maven
+      # repository, the last release's, when they aren't. Those are built on the Core that release was built on, and
+      # the script installs the Core this tree names. When the two differ and the new Core doesn't load beside
+      # libraries built on the one before, the app's build has two versions of Core's classes and fails. That holds
+      # for every change from the one that moves Core until the next release, whatever it touches, so this runs for
+      # every change, not only for one to the SDK.
+      - name: Publish the SDK to Maven Local
+        working-directory: kmp/sdk
+        run: ./gradlew publishToMavenLocal
 
       - name: Check the ${{ matrix.sdk }} Expo SDK
         run: lokal-payment-expo-sdk/scripts/check-expo-sdks.sh --${{ matrix.sdk }}
