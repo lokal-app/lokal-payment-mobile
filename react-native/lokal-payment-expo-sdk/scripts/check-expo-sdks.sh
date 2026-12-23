@@ -14,9 +14,11 @@
 #   --build                  also builds each app, for Android and, on a Mac, for the iOS simulator. That compiles
 #                            the package's own Kotlin and Swift against Payment's libraries, which nothing else
 #                            here does. It takes several times as long.
-#   --require-maven-local    fails unless Payment's libraries are in Maven Local, and unless every one the builds
-#                            used came from there (../../scripts/payment-from-release.sh). CI gives it, so that the
-#                            check can't quietly become one of the last release.
+#   --require-maven-local    fails unless Payment's libraries are in Maven Local. CI gives it, so that the check
+#                            can't quietly become one of the last release. One module could still come from the
+#                            release, when Maven Local has the rest: CI's jobs keep Lokal's Maven repository from
+#                            answering for Payment at all (.github/actions/sdk-from-this-change), which this
+#                            script doesn't do.
 #
 # The lowest is the `expo` range in package.json. The test app (../expo-consumer) is on the newest. CI checks those
 # two when a change merges, each in a job of its own: the lowest is where using something new breaks, and the newest
@@ -122,9 +124,6 @@ fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-
-# What an earlier build downloaded of this version, so that the last line's check is of these builds alone.
-! $require_maven_local || "$package/../../scripts/payment-from-release.sh" forget
 
 echo "Packing the package"
 (cd "$package" && npm pack --silent --pack-destination "$work" > /dev/null)
@@ -240,7 +239,3 @@ for sdk in "${sdks[@]}"; do
   fi
   echo "Expo SDK $sdk: built ($platform)"
 done
-
-# With Maven Local first, a module that isn't there comes from Lokal's Maven repository at the same version, and
-# nothing above would say so.
-! $require_maven_local || "$package/../../scripts/payment-from-release.sh" check

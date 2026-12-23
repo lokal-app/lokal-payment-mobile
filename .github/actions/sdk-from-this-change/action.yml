@@ -1,0 +1,27 @@
+name: Payment from this change
+description: Puts the SDK that the sdk job built in Maven Local, and keeps Lokal's Maven repository from answering for Payment.
+
+# For a job that builds on Payment as an app does. It needs the sdk job (needs: sdk) and a checkout.
+# Run it after "Set up Gradle".
+runs:
+  using: composite
+  steps:
+    # What the sdk job published: every module of Payment, built from this change.
+    - name: Fetch the SDK this change builds
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: maven-local
+        path: ~/.m2/repository/com/lokalapps/sdk/payment
+
+    # Gradle runs every file in this folder for every build, the one an Expo prebuild starts too.
+    - name: Keep the last release out of the build
+      shell: bash
+      run: |
+        mkdir -p ~/.gradle/init.d
+        cp .github/ci/payment-from-this-change.init.gradle ~/.gradle/init.d/
+        # A job that found no SDK here would go on to fail for a reason that is harder to read.
+        version="$(sed -n 's/^version=//p' kmp/sdk/gradle.properties)"
+        if [ -z "$version" ] || [ ! -e "$HOME/.m2/repository/com/lokalapps/sdk/payment/shared/$version/shared-$version.pom" ]; then
+          echo "::error::Payment $version isn't in Maven Local: the sdk job's artifact doesn't hold it."
+          exit 1
+        fi

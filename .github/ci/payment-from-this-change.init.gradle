@@ -1,0 +1,34 @@
+// A Gradle init script for CI's jobs that build on Payment as an app does: the Compose demo and the Expo checks.
+// It keeps Lokal's Maven repository from answering for Payment, in every build the job runs.
+//
+// Payment's version changes only at a release, so that repository has the last release under the version a change
+// has. Those builds list Maven Local first, which holds the change's own build. But Gradle asks the next repository
+// for each module it doesn't find: one the change no longer publishes would be taken from the last release, and the
+// job would pass. With this, such a module is found nowhere, and the build fails.
+//
+// Core and everything else still come from that repository. .github/actions/sdk-from-this-change installs this file.
+// Lokal Calling's CI has the same script for its own groups.
+
+def lokalMaven = 'maven.getlokalapp.com'
+// Payment's group and the groups under it: the gateways', the settings plugin's.
+def payment = 'com\\.lokalapps\\.sdk\\.payment(\\..*)?'
+
+def keepPaymentOut = { repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { repository ->
+        if (repository.url?.host == lokalMaven) {
+            repository.content { it.excludeGroupByRegex(payment) }
+        }
+    }
+}
+
+// The settings' repositories: where plugins come from, and the ones shared by every project.
+beforeSettings { settings ->
+    keepPaymentOut(settings.pluginManagement.repositories)
+    keepPaymentOut(settings.dependencyResolutionManagement.repositories)
+}
+
+// And each project's own, which React Native's template declares.
+allprojects { project ->
+    keepPaymentOut(project.buildscript.repositories)
+    keepPaymentOut(project.repositories)
+}

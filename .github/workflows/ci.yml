@@ -21,7 +21,8 @@ name: CI
 # The demo and the two Expo checks each build an app on the SDK as this tree makes it. The sdk job publishes it to
 # Maven Local once and passes that on, so the three don't each build it, and all build on the same one. They start
 # when it has finished. So a merge waits for the slowest of a side's jobs with the sdk job before it, not for the
-# sum of them all.
+# sum of them all. Those three also keep Lokal's Maven repository from answering for Payment, which has the last
+# release under this tree's version: what the tree doesn't publish, they don't find.
 #
 # The SDK's tests, its publishing, the demo and the two Expo checks run on a Mac: Xcode is needed for the iOS targets,
 # their simulator tests, the iOS half of the API check, the demo's iOS framework and the iOS half of a prebuild. The
@@ -234,26 +235,20 @@ jobs:
 
       # The demo is a Gradle build of its own, beside the SDK's. It takes the SDK as an app does, from a Maven
       # repository, at the version main has: here Maven Local, which this fills with what the sdk job published.
-      - name: Put the SDK in Maven Local
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: maven-local
-          path: ~/.m2/repository/com/lokalapps/sdk/payment
+      #
+      # The demo asks Maven Local first and Lokal's Maven repository next, which has every module at this version
+      # until the next release. So a module the SDK stopped publishing would come from the release, and the build
+      # pass. The action also keeps that repository from answering for Payment, so such a build fails.
+      - name: Take the SDK from this change
+        uses: ./.github/actions/sdk-from-this-change
 
       # Shows that an app can build on what was just published: the Android app, and for iOS the demo's Kotlin as the
       # framework its Swift package links. That's the debug framework, where the demo's README builds the release
       # one: the same compile, and a link that takes seconds, not minutes. The iOS app itself isn't built. With no
       # Juspay client id, which is how anyone outside builds it: the demo leaves Juspay out.
-      #
-      # The demo asks Maven Local first and Lokal's Maven repository next, which has every module at this version
-      # until the next release. So a module the SDK stopped publishing would come from the release, and the build
-      # pass. The script fails the step when the build downloaded any.
       - name: Build the Compose demo
         working-directory: kmp/compose-consumer
-        run: |
-          ../../scripts/payment-from-release.sh forget
-          ./gradlew :androidApp:assembleDebug :composeApp:lokalStageKotlinXCFrameworkDebug
-          ../../scripts/payment-from-release.sh check
+        run: ./gradlew :androidApp:assembleDebug :composeApp:lokalStageKotlinXCFrameworkDebug
 
   # The job main's rules require for the SDK. It runs whatever the jobs above came to, and looks: left to itself it
   # would be skipped when one of them fails, and a skipped job counts as passed. That is why the condition is
@@ -364,11 +359,11 @@ jobs:
       # libraries built on the one before, the app's build has two versions of Core's classes and fails. That holds
       # for every change from the one that moves Core until the next release, whatever it touches, so this is done
       # for every change, not only for one to the SDK.
-      - name: Put the SDK in Maven Local
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: maven-local
-          path: ~/.m2/repository/com/lokalapps/sdk/payment
+      #
+      # The action puts what the sdk job published in Maven Local, and keeps Lokal's Maven repository from answering
+      # for Payment in the builds the script starts: a module this tree doesn't publish is then found nowhere.
+      - name: Take the SDK from this change
+        uses: ./.github/actions/sdk-from-this-change
 
       # The app is built with the newest Xcode the runner has, not its default. The newest Expo SDK builds a Swift
       # package of its own (ExpoModulesJSI) that asks for Swift tools 6.2, and the default, Xcode 16.4, has 6.1:
