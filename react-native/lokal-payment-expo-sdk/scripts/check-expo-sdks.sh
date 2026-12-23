@@ -230,7 +230,11 @@ for sdk in "${sdks[@]}"; do
       -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/derived$sdk" \
       ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build > "$work/ios$sdk.log" 2>&1; then
       echo "Expo SDK $sdk: the iOS app didn't build:" >&2
-      grep -E "error:|\*\* BUILD FAILED" "$work/ios$sdk.log" | head -n 60 >&2 || tail -n 80 "$work/ios$sdk.log" >&2
+      # An error's reason is often on the lines after it (which package didn't resolve, and why), so those are
+      # shown too. The log's end follows, for an error xcodebuild words another way.
+      grep -E -A 12 "error:|\*\* BUILD FAILED" "$work/ios$sdk.log" | head -n 150 >&2 || true
+      echo "The end of xcodebuild's output:" >&2
+      tail -n 40 "$work/ios$sdk.log" >&2
       exit 1
     fi
   fi

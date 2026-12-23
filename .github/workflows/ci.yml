@@ -370,6 +370,17 @@ jobs:
           name: maven-local
           path: ~/.m2/repository/com/lokalapps/sdk/payment
 
+      # The app is built with the newest Xcode the runner has, not its default. The newest Expo SDK builds a Swift
+      # package of its own (ExpoModulesJSI) that asks for Swift tools 6.2, and the default, Xcode 16.4, has 6.1:
+      # the build then stops at "Could not resolve package dependencies".
+      - name: Use the newest Xcode
+        if: matrix.sdk == 'newest'
+        run: |
+          xcode="$(find /Applications -maxdepth 1 -name 'Xcode_*.app' | sort -V | tail -n 1)"
+          [ -n "$xcode" ] || { echo "No /Applications/Xcode_*.app on this runner." >&2; exit 1; }
+          sudo xcode-select --switch "$xcode"
+          xcodebuild -version
+
       - name: Check the ${{ matrix.sdk }} Expo SDK
         run: >-
           lokal-payment-expo-sdk/scripts/check-expo-sdks.sh --${{ matrix.sdk }} --require-maven-local
