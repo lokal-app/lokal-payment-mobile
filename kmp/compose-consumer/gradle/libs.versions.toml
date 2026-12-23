@@ -12,7 +12,7 @@ kotlinxCoroutines = "1.11.0"
 kotlinxSerialization = "1.11.0"
 navigation3 = "1.1.1"
 
-lokalCoreSdk = "1.0.0-rc.7"
+lokalCoreSdk = "1.0.0-rc.8"
 lokalPaymentSdk = "1.0.0-rc.5"
 
 [libraries]

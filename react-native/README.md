@@ -27,10 +27,10 @@ It needs Expo SDK 54 or later and, on iOS, a deployment target of 15.1 or later:
 Both packages are on the public npm registry, so the app needs no `.npmrc` and no token. Install both:
 
 ```sh
-npm install @lokal-dev/react-native-core@1.0.0-rc.7 @lokal-dev/react-native-payment@<version>
+npm install @lokal-dev/react-native-core@1.0.0-rc.8 @lokal-dev/react-native-payment@<version>
 ```
 
-Payment's Kotlin libraries are built on one Core version: Core `1.0.0-rc.7`, for the source in this repo. A newer Core of the same line (`1.x`) works too. With an older Core, or one on another line, the build stops and names the version to use.
+Payment's Kotlin libraries are built on one Core version: Core `1.0.0-rc.8`, for the source in this repo. A newer Core of the same line (`1.x`) works too. With an older Core, or one on another line, the build stops and names the version to use.
 
 `<version>` is a release of `@lokal-dev/react-native-payment`. Until 1.0.0 is out the releases are candidates, and the newest is npm's `next`. `0.1.0-alpha.5` and earlier are another package: `@lokal-app/react-native-payment` on GitHub Packages, built on the old `@lokal-app/react-native-core`.
 
@@ -38,13 +38,14 @@ Payment's Kotlin libraries are built on one Core version: Core `1.0.0-rc.7`, for
 
 | Payment | Built on Core |
 |---|---|
-| `1.0.0-rc.1` to `1.0.0-rc.4` | `1.0.0-rc.5` (`@lokal-dev/react-native-core`) |
+| `1.0.0-rc.5` | `1.0.0-rc.7` (`@lokal-dev/react-native-core`, as is the row below) |
+| `1.0.0-rc.1` to `1.0.0-rc.4` | `1.0.0-rc.5` |
 | `0.1.0-alpha.5` (`@lokal-app/react-native-payment`, as are the rows below) | `0.1.0-alpha.4` (`@lokal-app/react-native-core`, as are the rows below) |
 | `0.1.0-alpha.4` | `0.1.0-alpha.3` |
 | `0.1.0-alpha.3` | `0.1.0-alpha.3` |
 | `0.1.0-alpha.1` | `0.1.0-alpha.1` |
 
-Two things matter for Expo 55 / React Native 0.83 on JDK 21. Both hold in Core `1.0.0-rc.7` and in the source here:
+Two things matter for Expo 55 / React Native 0.83 on JDK 21. Both hold in Core `1.0.0-rc.8` and in the source here:
 
 - Core's Android host plugin looks for the SDKs' modules in the Kotlin project (`:lokal-kmp`) only and configures no other project early, so a library whose build script waits for `:app`, such as `@notifee/react-native`, causes no circular evaluation.
 - Neither bridge sets a Java target, so each compiles to whatever Expo's own module does. A bridge pinned to Java 17, next to an Expo module compiled to Java 21, fails with "Cannot inline bytecode built with JVM target 21 into bytecode that is being built with JVM target 17".
@@ -156,7 +157,7 @@ npm install
 npm pack
 
 # In the app
-npm install @lokal-dev/react-native-core@1.0.0-rc.7
+npm install @lokal-dev/react-native-core@1.0.0-rc.8
 npm install /path/to/lokal-dev-react-native-payment-<version>.tgz
 ```
 
