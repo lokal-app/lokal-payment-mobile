@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -58,6 +59,10 @@ export function PaymentConsoleScreen({
   const readyGatewayCount = gatewayReport?.available?.length ?? 0;
   const latestEvents = events.slice().reverse();
   const latestSdkLogs = sdkLogs.slice().reverse();
+  // The icons that didn't load, by package: the file is in the app's cache, which the system may clear. Each scan
+  // gives a new map of icons, even one with the same URIs, and so starts with none failed.
+  const [failedUpiAppIcons, setFailedUpiAppIcons] = useState({});
+  useEffect(() => setFailedUpiAppIcons({}), [upiAppIcons]);
 
   return (
     <View style={styles.screen}>
@@ -245,11 +250,16 @@ export function PaymentConsoleScreen({
           {upiApps.map((app, index) => (
             <View key={app.packageName ?? app.urlScheme ?? index} style={styles.upiAppRow}>
               {/* LokalPayment.upiAppIcon(): the app's own icon on Android. Without one, as on iOS, its first letter. */}
-              {upiAppIcons[app.packageName] ? (
-                <Image source={{ uri: upiAppIcons[app.packageName] }} style={styles.upiAppIcon} />
+              {upiAppIcons[app.packageName] && !failedUpiAppIcons[app.packageName] ? (
+                <Image
+                  source={{ uri: upiAppIcons[app.packageName] }}
+                  style={styles.upiAppIcon}
+                  onError={() => setFailedUpiAppIcons((failed) => ({ ...failed, [app.packageName]: true }))}
+                />
               ) : (
                 <View style={[styles.upiAppIcon, styles.upiAppMonogram]}>
-                  <Text style={styles.upiAppMonogramText}>{app.displayName.slice(0, 1).toUpperCase()}</Text>
+                  {/* The first character whole: a name can start with one that is two UTF-16 units, as an emoji is. */}
+                  <Text style={styles.upiAppMonogramText}>{(Array.from(app.displayName)[0] ?? '').toUpperCase()}</Text>
                 </View>
               )}
               <View style={styles.upiAppText}>

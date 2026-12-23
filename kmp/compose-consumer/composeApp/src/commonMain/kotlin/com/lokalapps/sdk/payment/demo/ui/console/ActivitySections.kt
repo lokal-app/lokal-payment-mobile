@@ -215,7 +215,7 @@ private fun UpiAppMonogram(app: UpiApp, modifier: Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = app.displayName.take(1).uppercase(),
+            text = app.displayName.firstCharacter().uppercase(),
             color = ConsoleColors.Blue,
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
@@ -348,4 +348,13 @@ private fun StreamRow(
             )
         }
     }
+}
+
+/**
+ * The first character of a name, whole: one that takes two UTF-16 units, as an emoji does, comes
+ * as both, where `take(1)` would cut it in half. Empty for an empty name.
+ */
+private fun String.firstCharacter(): String {
+    val isPair = length > 1 && this[0].isHighSurrogate() && this[1].isLowSurrogate()
+    return take(if (isPair) 2 else 1)
 }
