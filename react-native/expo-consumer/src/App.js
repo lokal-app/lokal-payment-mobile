@@ -11,6 +11,7 @@ import {
   GATEWAYS,
   TERMINAL_EVENT_TYPES,
 } from './data/demoData';
+import { loadTestData, storeTestData } from './data/testDataStore';
 import {
   bridgeStatus,
   configurePreview,
@@ -29,10 +30,12 @@ export default function App() {
   const paymentStartPendingRef = useRef(false);
   const earlyTerminalEventsRef = useRef(new Map());
   const upiScanRef = useRef(0);
-  const [juspayConfigureInput, setJuspayConfigureInput] = useState(DEFAULT_JUSPAY_CONFIGURE_JSON);
-  const [paymentOrderInputs, setPaymentOrderInputs] = useState(
-    () => ({ ...DEFAULT_PAYMENT_ORDER_JSON }),
+  // Read once, before the first draw, so a relaunch opens on what the tester saved.
+  const [savedTestData] = useState(loadTestData);
+  const [juspayConfigureInput, setJuspayConfigureInput] = useState(
+    savedTestData.juspayConfigureInput,
   );
+  const [paymentOrderInputs, setPaymentOrderInputs] = useState(savedTestData.paymentOrderInputs);
   const [listenerReady, setListenerReady] = useState(false);
   const [gatewayReport, setGatewayReport] = useState(null);
   const [gatewayReportJson, setGatewayReportJson] = useState(null);
@@ -106,6 +109,11 @@ export default function App() {
       }),
     ];
   }, [gatewayReport, juspayConfigureInput, paymentOrderInputs]);
+
+  // Save and reset both end here, so the file always holds what the screen shows.
+  useEffect(() => {
+    storeTestData(juspayConfigureInput, paymentOrderInputs);
+  }, [juspayConfigureInput, paymentOrderInputs]);
 
   const modifiedTestDataCount = testDataItems.filter((item) => item.modified).length;
   const saveTestData = (item, value) => {
