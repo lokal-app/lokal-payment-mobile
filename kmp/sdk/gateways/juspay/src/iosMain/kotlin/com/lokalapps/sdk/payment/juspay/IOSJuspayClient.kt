@@ -20,9 +20,12 @@ import platform.Foundation.create
 import platform.Foundation.dataWithContentsOfFile
 import platform.UIKit.UIActivityIndicatorView
 import platform.UIKit.UIActivityIndicatorViewStyleLarge
+import platform.UIKit.UIColor
+import platform.UIKit.UIModalPresentationOverFullScreen
 import platform.UIKit.UIViewController
 import platform.darwin.DISPATCH_TIME_NOW
 import platform.darwin.dispatch_after
+import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 import platform.darwin.dispatch_time
 import kotlin.concurrent.Volatile
@@ -38,7 +41,11 @@ internal actual fun createJuspayClient(tenantId: String): JuspayClient = IOSJusp
  *
  * No host-supplied UIViewController: Core's [HostApp.topViewController]
  * is looked up fresh whenever HyperSDK needs one,
- * instead of the host constructing and holding a handle. [initiate] never
+ * instead of the host constructing and holding a handle. A payment draws on a
+ * view controller of this client's own ([paymentContainer]), presented over the
+ * screen that is on top when the payment starts and dismissed when its
+ * `process_result` arrives: HyperSDK leaves taking its page down to the app,
+ * and the screen that was on top at initiate may be gone by then. [initiate] never
  * shows a loader or presents anything — HyperSDK's initiate step is UI-invisible
  * (mirrors Android, where initiate() only caches the payload) — only
  * [process]'s cold-start branch (waiting on a fresh initiate before it can
@@ -86,6 +93,12 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
     private var listener: JuspayResultListener? = null
     private var loader: UIActivityIndicatorView? = null
 
+    /**
+     * What HyperSDK draws a payment on, from [startProcess] until [dismissPaymentContainer].
+     * Main thread only.
+     */
+    private var paymentContainer: UIViewController? = null
+
     override val isInitialised: Boolean get() = services.isInitialised()
 
     override fun initiate(initPayload: JsonObject) {
@@ -95,7 +108,7 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
 
     override fun process(processPayload: JsonObject) {
         if (services.isInitialised()) {
-            services.process(processPayload.toPlainMap())
+            startProcess(processPayload)
             return
         }
         pendingProcess = processPayload
@@ -116,6 +129,55 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
         }
         Log.d { "[$TAG] process() triggering cold-start initiate" }
         startInitiate(init, showLoader = true)
+    }
+
+    /**
+     * Presents [paymentContainer] over the screen that is on top now and starts the payment on
+     * it. Clear and unanimated, so the app's screen stays in view until HyperSDK draws its own.
+     */
+    private fun startProcess(processPayload: JsonObject) {
+        val payload = processPayload.toPlainMap()
+        // Still up from a payment that never ended: HyperSDK draws the new one on it.
+        paymentContainer?.takeIf { it.presentingViewController != null }?.let {
+            services.process(it, payload)
+            return
+        }
+        val viewController = HostApp.topViewController()
+        if (viewController == null) {
+            Log.w { "[$TAG] process failed: no topmost view controller available" }
+            Log.unexpected(
+                "juspay_no_view_controller",
+                keys = mapOf("gateway" to "juspay", "operation" to "startProcess", "error_code" to "juspay_no_view_controller"),
+            ) { "[$TAG] process failed: no topmost view controller available" }
+            hideLoader()
+            listener?.onResult(errorData("juspay_no_view_controller"))
+            return
+        }
+        val container = UIViewController()
+        container.modalPresentationStyle = UIModalPresentationOverFullScreen
+        container.view.backgroundColor = UIColor.clearColor
+        paymentContainer = container
+        viewController.presentViewController(container, animated = false) {
+            // Dismissed while it was going up: the payment was abandoned.
+            if (paymentContainer === container) services.process(container, payload)
+        }
+    }
+
+    /**
+     * Takes HyperSDK's page down with the view controller it was drawn on, then runs [then].
+     * Unanimated: a host may present its own result screen from [then]. Main thread only.
+     */
+    private fun dismissPaymentContainer(then: () -> Unit = {}) {
+        val container = paymentContainer
+        paymentContainer = null
+        // Asked of the presenter: asked of the container, it would take down only what
+        // HyperSDK presented over it (its bank page), and leave the container up.
+        val presenter = container?.presentingViewController
+        if (presenter == null) {
+            then()
+            return
+        }
+        presenter.dismissViewControllerAnimated(false) { then() }
     }
 
     private fun startInitiate(initPayload: JsonObject, showLoader: Boolean) {
@@ -182,7 +244,7 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
             return
         }
         if (initialised) {
-            services.process(pending.toPlainMap())
+            startProcess(pending)
         } else {
             Log.w { "[$TAG] initiate failed while a process payload was queued" }
             Log.unexpected(
@@ -233,8 +295,17 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
         this.listener = listener
     }
 
+    /**
+     * Also takes down a payment's view controller that no `process_result` did, as when the
+     * app stops collecting the payment: left up, clear and over the whole screen, it would
+     * swallow every touch.
+     */
     override fun clearResultListener(listener: JuspayResultListener) {
-        if (this.listener === listener) this.listener = null
+        if (this.listener !== listener) return
+        this.listener = null
+        dispatch_async(dispatch_get_main_queue()) {
+            if (this.listener == null) dismissPaymentContainer()
+        }
     }
 
     private fun onEvent(data: Map<Any?, *>?) {
@@ -260,7 +331,8 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
                 Log.d { "[$TAG] PROCESS_RESULT, status=$status, errorCode=$errorCode" }
                 val result = runCatching { eventData.toKotlinJsonObject() }
                     .getOrElse { errorData("invalid_process_result") }
-                listener?.onResult(result)
+                // The result follows the dismissal, so a host can present from it at once.
+                dismissPaymentContainer { listener?.onResult(result) }
             }
 
             else -> {
