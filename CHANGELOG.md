@@ -15,6 +15,7 @@ Versions follow [Semantic Versioning](https://semver.org). Within a major versio
 - What goes to the backend has the same keys from Kotlin and from React Native: a result's `resultBody`, the status report (`toJson()` in Kotlin, `LokalPayment.gatewayStatusJson()` in the React Native package) and the UPI apps (`toJsonArray()` in Kotlin, `LokalPayment.installedUpiAppsJson()` in the package). Kotlin makes all three, for the package too.
 - A Juspay that can't start with its init payload is reported: `gatewayStatus()` lists it as unavailable with `juspay_initiate_failed`, and a payment fails at once with that code. Juspay giving no answer for 30 seconds counts as that, so a payment no longer waits on it.
 - On iOS, Juspay's page goes up over the screen that is on top when the payment starts, and is taken down before the result is reported, so an app can show its own result screen at once.
+- Juspay's HyperSDK is 2.2.10 on iOS and 2.2.9 on Android. They were 2.2.8 and 2.2.8-rc.01.
 - For Kotlin Multiplatform apps on Android and iOS, and for Expo apps through the React Native package.
 - Built on Lokal Core 1.0: Payment logs through Core's logger and reads the current screen from it, so an app sets those up once for every Lokal SDK.
 
