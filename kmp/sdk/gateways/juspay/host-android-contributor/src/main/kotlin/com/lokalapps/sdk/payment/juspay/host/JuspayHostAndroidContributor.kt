@@ -76,7 +76,7 @@ class JuspayHostAndroidContributor : LokalGatewayHostAndroidContributor {
         javaClass.getMethod(getter).invoke(this) as Property<String>
 
     private companion object {
-        const val DEFAULT_SDK_VERSION = "2.2.8-rc.01"
+        const val DEFAULT_SDK_VERSION = "2.2.9"
 
         const val HYPERSDK_PLUGIN_ID = "hypersdk.plugin"
         const val HYPERSDK_EXTENSION = "hyperSdkPlugin"

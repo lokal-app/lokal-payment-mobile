@@ -11,6 +11,7 @@ import {
   GATEWAYS,
   TERMINAL_EVENT_TYPES,
 } from './data/demoData';
+import { loadTestData, storeTestData } from './data/testDataStore';
 import {
   bridgeStatus,
   configurePreview,
@@ -29,10 +30,12 @@ export default function App() {
   const paymentStartPendingRef = useRef(false);
   const earlyTerminalEventsRef = useRef(new Map());
   const upiScanRef = useRef(0);
-  const [juspayConfigureInput, setJuspayConfigureInput] = useState(DEFAULT_JUSPAY_CONFIGURE_JSON);
-  const [paymentOrderInputs, setPaymentOrderInputs] = useState(
-    () => ({ ...DEFAULT_PAYMENT_ORDER_JSON }),
+  // Read once, before the first draw, so a relaunch opens on what the tester saved.
+  const [savedTestData] = useState(loadTestData);
+  const [juspayConfigureInput, setJuspayConfigureInput] = useState(
+    savedTestData.juspayConfigureInput,
   );
+  const [paymentOrderInputs, setPaymentOrderInputs] = useState(savedTestData.paymentOrderInputs);
   const [listenerReady, setListenerReady] = useState(false);
   const [gatewayReport, setGatewayReport] = useState(null);
   const [gatewayReportJson, setGatewayReportJson] = useState(null);
@@ -108,17 +111,24 @@ export default function App() {
   }, [gatewayReport, juspayConfigureInput, paymentOrderInputs]);
 
   const modifiedTestDataCount = testDataItems.filter((item) => item.modified).length;
+  // The file is written here and on reset only, never at launch: after a launch that
+  // couldn't read it, the screen shows defaults, and writing those would remove the file.
   const saveTestData = (item, value) => {
-    if (item.key === 'juspay-configure') {
-      setJuspayConfigureInput(value);
-    } else {
-      setPaymentOrderInputs((current) => ({ ...current, [item.gatewayCode]: value }));
-    }
+    const isConfigure = item.key === 'juspay-configure';
+    const nextConfigure = isConfigure ? value : juspayConfigureInput;
+    const nextOrders = isConfigure
+      ? paymentOrderInputs
+      : { ...paymentOrderInputs, [item.gatewayCode]: value };
+    setJuspayConfigureInput(nextConfigure);
+    setPaymentOrderInputs(nextOrders);
+    storeTestData(nextConfigure, nextOrders);
   };
 
   const resetAllTestData = () => {
+    const orders = { ...DEFAULT_PAYMENT_ORDER_JSON };
     setJuspayConfigureInput(DEFAULT_JUSPAY_CONFIGURE_JSON);
-    setPaymentOrderInputs({ ...DEFAULT_PAYMENT_ORDER_JSON });
+    setPaymentOrderInputs(orders);
+    storeTestData(DEFAULT_JUSPAY_CONFIGURE_JSON, orders);
   };
 
   const refreshGatewayStatus = async () => {

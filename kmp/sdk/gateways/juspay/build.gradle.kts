@@ -60,8 +60,8 @@ val generateIosVendorVersion = registerVendorVersionTask(
 // $iosVendorSdkVersion's Package.swift pins; kept here rather than in the catalog because
 // only this SDK-side cinterop needs them — the CONSUMER resolves the whole graph
 // automatically through the single hypersdk-ios SPM package (juspay host-contributor).
-val hyperCoreVersion = "1.0.4"
-val airborneVersion = "0.37.0"
+val hyperCoreVersion = "1.0.7"
+val airborneVersion = "0.45.0"
 
 // Fetches HyperSDK.xcframework (+ HyperCore, Airborne) straight from Juspay's public release
 // CDN — the same zips github.com/juspay/hypersdk-ios's binary targets point at — so the

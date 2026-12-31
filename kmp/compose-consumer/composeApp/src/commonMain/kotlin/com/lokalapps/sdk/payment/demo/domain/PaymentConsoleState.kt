@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 
 internal class PaymentConsoleState(
     private val scope: CoroutineScope,
+    private val testDataStore: TestDataStore,
 ) {
     var listenerReady by mutableStateOf(false)
         private set
@@ -36,7 +37,9 @@ internal class PaymentConsoleState(
         private set
     var juspayMessage by mutableStateOf(JUSPAY_IDLE_MESSAGE)
         private set
-    var juspayConfigureInput by mutableStateOf(defaultJuspayConfigureJson)
+    var juspayConfigureInput by mutableStateOf(
+        testDataStore.read(JUSPAY_CONFIGURE_KEY) ?: defaultJuspayConfigureJson,
+    )
         private set
     var juspayLastRequest by mutableStateOf<String?>(null)
         private set
@@ -46,7 +49,9 @@ internal class PaymentConsoleState(
         private set
     var juspayResult by mutableStateOf<String?>(null)
         private set
-    var paymentOrderInputs by mutableStateOf(defaultPaymentOrderInputs())
+    var paymentOrderInputs by mutableStateOf(
+        paymentDemos.associate { it.gateway to (testDataStore.read(paymentOrderKey(it.gateway)) ?: it.sampleResponse) },
+    )
         private set
     var operation by mutableStateOf<CurrentOperation?>(null)
         private set
@@ -300,11 +305,15 @@ internal class PaymentConsoleState(
             val gateway = requireNotNull(item.gateway)
             paymentOrderInputs = paymentOrderInputs + (gateway to value)
         }
+        // Kept only while it differs from the default, so "reset" leaves nothing behind.
+        testDataStore.write(item.key, value.takeIf { it != item.defaultValue })
     }
 
     fun resetAllTestData() {
         juspayConfigureInput = defaultJuspayConfigureJson
         paymentOrderInputs = defaultPaymentOrderInputs()
+        testDataStore.write(JUSPAY_CONFIGURE_KEY, null)
+        paymentDemos.forEach { testDataStore.write(paymentOrderKey(it.gateway), null) }
     }
 
     fun clearLogs() {
@@ -330,7 +339,8 @@ private fun defaultPaymentOrderInputs(): Map<PaymentGateway, String> =
 @Composable
 internal fun rememberPaymentConsoleState(): PaymentConsoleState {
     val scope = rememberCoroutineScope()
-    return remember(scope) { PaymentConsoleState(scope) }
+    val testDataStore = rememberTestDataStore()
+    return remember(scope, testDataStore) { PaymentConsoleState(scope, testDataStore) }
 }
 
 @Composable
