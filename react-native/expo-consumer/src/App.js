@@ -110,23 +110,25 @@ export default function App() {
     ];
   }, [gatewayReport, juspayConfigureInput, paymentOrderInputs]);
 
-  // Save and reset both end here, so the file always holds what the screen shows.
-  useEffect(() => {
-    storeTestData(juspayConfigureInput, paymentOrderInputs);
-  }, [juspayConfigureInput, paymentOrderInputs]);
-
   const modifiedTestDataCount = testDataItems.filter((item) => item.modified).length;
+  // The file is written here and on reset only, never at launch: after a launch that
+  // couldn't read it, the screen shows defaults, and writing those would remove the file.
   const saveTestData = (item, value) => {
-    if (item.key === 'juspay-configure') {
-      setJuspayConfigureInput(value);
-    } else {
-      setPaymentOrderInputs((current) => ({ ...current, [item.gatewayCode]: value }));
-    }
+    const isConfigure = item.key === 'juspay-configure';
+    const nextConfigure = isConfigure ? value : juspayConfigureInput;
+    const nextOrders = isConfigure
+      ? paymentOrderInputs
+      : { ...paymentOrderInputs, [item.gatewayCode]: value };
+    setJuspayConfigureInput(nextConfigure);
+    setPaymentOrderInputs(nextOrders);
+    storeTestData(nextConfigure, nextOrders);
   };
 
   const resetAllTestData = () => {
+    const orders = { ...DEFAULT_PAYMENT_ORDER_JSON };
     setJuspayConfigureInput(DEFAULT_JUSPAY_CONFIGURE_JSON);
-    setPaymentOrderInputs({ ...DEFAULT_PAYMENT_ORDER_JSON });
+    setPaymentOrderInputs(orders);
+    storeTestData(DEFAULT_JUSPAY_CONFIGURE_JSON, orders);
   };
 
   const refreshGatewayStatus = async () => {

@@ -332,7 +332,11 @@ internal class IOSJuspayClient(private val tenantId: String) : JuspayClient {
                 val result = runCatching { eventData.toKotlinJsonObject() }
                     .getOrElse { errorData("invalid_process_result") }
                 // The result follows the dismissal, so a host can present from it at once.
-                dismissPaymentContainer { listener?.onResult(result) }
+                // To the listener of the payment that ended, and only while it is still the one
+                // set: one cleared meanwhile has stopped collecting, and one set meanwhile
+                // belongs to another payment.
+                val target = listener
+                dismissPaymentContainer { if (listener === target) target?.onResult(result) }
             }
 
             else -> {
